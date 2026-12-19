@@ -174,7 +174,7 @@ export class OpenAICompatProvider {
 
 OpenAICompatProvider.jsonModeModels = new Set();
 
-function jsonToolInstructions(tools) {
+export function jsonToolInstructions(tools) {
   const lines = tools.map((t) => {
     const props = Object.entries(t.params?.properties || {})
       .map(([k, v]) => `${k}${(t.params.required || []).includes(k) ? '' : '?'}: ${v.type || 'any'}${v.enum ? ` (${v.enum.join('|')})` : ''}`)

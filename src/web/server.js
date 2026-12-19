@@ -125,8 +125,9 @@ function validatePatch(patch, shape, pathStr = '') {
 }
 
 const ENUMS = {
-  'llm.provider': ['anthropic', 'lmstudio'],
-  'llm.fallbackProvider': ['none', 'anthropic', 'lmstudio'],
+  'llm.provider': ['anthropic', 'lmstudio', 'claude-code'],
+  'llm.fallbackProvider': ['none', 'anthropic', 'lmstudio', 'claude-code'],
+  'llm.claudeCode.effort': ['low', 'medium', 'high', 'xhigh', 'max'],
   'llm.anthropic.effort': ['low', 'medium', 'high', 'xhigh', 'max'],
   'llm.lmstudio.toolMode': ['auto', 'native', 'json'],
   'agent.botsTalkToBots': ['never', 'when-addressed', 'always'],
@@ -140,6 +141,8 @@ function checkEnums(patch, prefix = '') {
   }
 }
 function checkRanges(patch, current) {
+  const ccModel = patch.llm?.claudeCode?.model;
+  if (ccModel !== undefined && !/^[A-Za-z0-9._\-[\]:]{1,100}$/.test(ccModel)) throw bad('llm.claudeCode.model must be an alias (sonnet, opus, haiku, fable) or a model id');
   const merged = (path) => {
     const v = path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), patch);
     return v !== undefined ? v : path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), current);
@@ -150,7 +153,7 @@ function checkRanges(patch, current) {
     ['agent.historyCompactAt', 10], ['agent.stuckSeconds', 3], ['agent.chatMaxLength', 20, 256],
     ['reconnect.initialDelaySeconds', 1], ['reconnect.maxDelaySeconds', 1],
     ['llm.anthropic.maxTokens', 256], ['llm.lmstudio.maxTokens', 256], ['llm.lmstudio.contextTokens', 12288],
-    ['llm.lmstudio.temperature', 0, 2],
+    ['llm.lmstudio.temperature', 0, 2], ['llm.claudeCode.timeoutSeconds', 10, 1800],
   ];
   for (const [p, min, max, int] of rules) {
     const raw = p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), patch);
@@ -182,7 +185,7 @@ function sanitizeProfile(p, { requireName } = {}) {
   const llm = p.llm ?? {};
   if (!isObj(llm)) throw bad('llm must be an object');
   const prov = llm.provider ?? '';
-  if (!['', 'anthropic', 'lmstudio'].includes(prov)) throw bad('llm.provider must be empty, anthropic or lmstudio');
+  if (!['', 'anthropic', 'lmstudio', 'claude-code'].includes(prov)) throw bad('llm.provider must be empty, anthropic, lmstudio or claude-code');
   if (typeof (llm.model ?? '') !== 'string' || (llm.model ?? '').length > 200) throw bad('llm.model must be a string');
   out.llm = { provider: prov, model: llm.model ?? '' };
   const v = p.voice ?? {};
@@ -380,7 +383,7 @@ export async function startWebServer({ settingsManager, manager, log, rootDir })
     return { secrets: sm.secretsStatus() };
   }));
   api.post('/providers/:name/test', wrap(async (req) => {
-    if (!['anthropic', 'lmstudio'].includes(req.params.name)) throw bad('Unknown provider');
+    if (!['anthropic', 'lmstudio', 'claude-code'].includes(req.params.name)) throw bad('Unknown provider');
     return await manager.testProvider(req.params.name);
   }));
   api.get('/models/lmstudio', wrap(async () => {

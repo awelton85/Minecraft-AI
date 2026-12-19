@@ -165,6 +165,7 @@ export class BotManager extends EventEmitter {
     if (providerName === 'anthropic') {
       return ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'];
     }
+    if (providerName === 'claude-code') return ['sonnet', 'opus', 'haiku', 'fable'];
     const p = createProvider(providerName, this.sm.settings, this.sm);
     return p.listModels();
   }

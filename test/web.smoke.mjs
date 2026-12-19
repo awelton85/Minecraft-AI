@@ -61,6 +61,13 @@ await t('settings patch + validation + restart info', async () => {
   let r = await call('PUT', '/api/settings', { patch: { agent: { idleThinkSeconds: 'abc' } } }); assert.equal(r.status, 400);
   r = await call('PUT', '/api/settings', { patch: { bogus: 1 } }); assert.equal(r.status, 400);
   r = await call('PUT', '/api/settings', { patch: { llm: { anthropic: { effort: 'turbo' } } } }); assert.equal(r.status, 400);
+  r = await call('PUT', '/api/settings', { patch: { llm: { claudeCode: { effort: 'turbo' } } } }); assert.equal(r.status, 400);
+  r = await call('PUT', '/api/settings', { patch: { llm: { provider: 'nope' } } }); assert.equal(r.status, 400);
+  r = await call('PUT', '/api/settings', { patch: { llm: { claudeCode: { model: 'x; rm -rf /' } } } }); assert.equal(r.status, 400);
+  r = await call('PUT', '/api/settings', { patch: { llm: { claudeCode: { timeoutSeconds: 3 } } } }); assert.equal(r.status, 400);
+  r = await call('PUT', '/api/settings', { patch: { llm: { provider: 'claude-code', fallbackProvider: 'claude-code', claudeCode: { model: 'opus', effort: 'high', cliPath: 'C:\\Tools\\claude.exe', timeoutSeconds: 120 } } } });
+  assert.equal(r.status, 200); assert.equal(r.json.settings.llm.claudeCode.model, 'opus'); assert.equal(r.json.settings.llm.provider, 'claude-code');
+  r = await call('PUT', '/api/settings', { patch: { llm: { provider: 'anthropic', fallbackProvider: 'none' } } }); assert.equal(r.status, 200);
   r = await call('PUT', '/api/settings', { patch: { agent: { idleThinkSeconds: 30 } } });
   assert.equal(r.status, 200); assert.equal(r.json.settings.agent.idleThinkSeconds, 30); assert.deepEqual(r.json.restartRequired.bots, []);
   r = await call('PUT', '/api/settings', { patch: { server: { port: 25570 } } });
@@ -75,6 +82,7 @@ await t('secrets never leak', async () => {
 await t('providers + models', async () => {
   assert.equal((await call('POST', '/api/providers/anthropic/test')).json.ok, true);
   assert.equal((await call('POST', '/api/providers/evil/test')).status, 400);
+  assert.equal((await call('POST', '/api/providers/claude-code/test')).status, 200);
   assert.deepEqual((await call('GET', '/api/models/lmstudio')).json.models, ['qwen3-14b', 'llama-3.1-8b']);
 });
 await t('character CRUD keeps settings.characters consistent', async () => {

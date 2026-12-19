@@ -13,6 +13,7 @@ src/
   agent/prompt.js       system prompt builder
   llm/index.js          createProvider(name, settings, settingsManager, override)
   llm/anthropic.js      Claude API (official @anthropic-ai/sdk)
+  llm/claudecode.js     Claude subscription: spawns the Claude Code CLI (print mode, no tools/MCP/settings) per request, JSON tool-call blocks
   llm/openai.js         LM Studio (OpenAI-compatible /v1 endpoint) incl. JSON fallback tool mode
   memory/MemoryStore.js per-character persistent memory (data/memory/<name>.json)
   skills/index.js       registry of every tool the LLM can call
@@ -146,3 +147,5 @@ Provider-neutral so a conversation can continue when the user switches provider:
 provider.chat({ system, messages, tools: [{name, description, params}], signal })
   -> { text, toolCalls, raw, stopReason, usage }
 ```
+
+The `claude-code` provider is stateless per call: it writes the system prompt (plus a compact tool list) to a temp file passed with `--system-prompt-file`, serialises the history as a `[user]` / `[assistant]` / `[tool results]` transcript on stdin, and parses ```json {"tool_calls":[...]}``` blocks from the reply with `extractTextToolCalls` (shared with the LM Studio json mode). Errors are `ClaudeCodeError` with a `kind` (not-installed and not-logged-in are fatal, the rest retryable).

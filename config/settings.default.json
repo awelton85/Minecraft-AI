@@ -16,6 +16,12 @@
       "maxTokens": 16000,
       "refusalFallback": true
     },
+    "claudeCode": {
+      "model": "sonnet",
+      "effort": "low",
+      "cliPath": "claude",
+      "timeoutSeconds": 180
+    },
     "lmstudio": {
       "baseUrl": "http://127.0.0.1:1234/v1",
       "model": "",
