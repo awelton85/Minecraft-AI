@@ -7,3 +7,4 @@ server/
 logs/
 *.log
 .env
+.claude/worktrees/
