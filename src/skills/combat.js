@@ -108,7 +108,7 @@ export function fightOdds(bot, attacker) {
   if (near.length >= 2 && !armed && hp < 14) return { fight: false, reason: `${near.length} hostiles and no weapon` };
   if (attacker?.position && RANGED.has(attacker.name)) {
     const dy = attacker.position.y - me.y;
-    if (FLYING.has(attacker.name) || Math.abs(dy) > 3) return { fight: false, reason: `the ${attacker.name} is shooting from out of reach (${Math.round(dy)} blocks ${dy > 0 ? 'above' : 'below'})` };
+    if (Math.abs(dy) > 3 || (FLYING.has(attacker.name) && attacker.position.distanceTo(me) > 5)) return { fight: false, reason: `the ${attacker.name} is shooting from out of reach (${Math.round(dy)} blocks ${dy > 0 ? 'above' : 'below'})` };
   }
   return { fight: true };
 }
@@ -176,10 +176,14 @@ export async function fleeFrom(ctx, dist = 20) {
       const onParent = () => legAc.abort(ctx.signal.reason);
       ctx.signal?.addEventListener('abort', onParent, { once: true });
       let lastP = bot.entity.position.clone(), lastMoveAt = Date.now() + 1000; // + path planning time
+      // a slow A* search (thinkTimeout is 10 s) is not a stall: hold the clock until the first path arrives
+      let planned = false;
+      const onPath = () => { if (!planned) { planned = true; lastMoveAt = Date.now(); } };
+      bot.once('path_update', onPath);
       const watch = setInterval(() => {
         const p = bot.entity?.position;
         if (!p) return;
-        if (p.distanceTo(lastP) > 1) { lastP = p.clone(); lastMoveAt = Date.now(); } else if (Date.now() - lastMoveAt > 1500) legAc.abort(new Error('stalled'));
+        if (p.distanceTo(lastP) > 1) { lastP = p.clone(); lastMoveAt = Date.now(); } else if ((planned || Date.now() - lastMoveAt > 6000) && Date.now() - lastMoveAt > 1500) legAc.abort(new Error('stalled'));
       }, 250);
       try {
         bot.setControlState('sprint', true);
@@ -193,6 +197,7 @@ export async function fleeFrom(ctx, dist = 20) {
         if (bot.entity.position.distanceTo(me) >= 4) { moved = true; break; } // got some distance: look again
       } finally {
         clearInterval(watch);
+        bot.removeListener('path_update', onPath);
         ctx.signal?.removeEventListener('abort', onParent);
         bot.setControlState('sprint', false);
       }

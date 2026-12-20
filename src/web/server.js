@@ -140,9 +140,20 @@ function checkEnums(patch, prefix = '') {
     else if (ENUMS[p] && !ENUMS[p].includes(v)) throw bad(`${p} must be one of ${ENUMS[p].join(', ')}`);
   }
 }
+export function validCliPath(p) {
+  if (typeof p !== 'string') return false;
+  const s = p.trim();
+  if (s === '') return true;
+  if (s.length > 500 || /[%!^&|<>"`$;\r\n]/.test(s) || /^(\\\\|\/\/)/.test(s)) return false;
+  return /(^|[\\/])claude(\.exe|\.cmd)?$/i.test(s);
+}
 function checkRanges(patch, current) {
   const ccModel = patch.llm?.claudeCode?.model;
   if (ccModel !== undefined && !/^[A-Za-z0-9._\-[\]:]{1,100}$/.test(ccModel)) throw bad('llm.claudeCode.model must be an alias (sonnet, opus, haiku, fable) or a model id');
+  // The dashboard must not be able to make the host run an arbitrary program: only a local file named
+  // claude / claude.exe / claude.cmd, no network (UNC) paths, nothing cmd.exe would expand.
+  const ccPath = patch.llm?.claudeCode?.cliPath;
+  if (ccPath !== undefined && !validCliPath(ccPath)) throw bad('llm.claudeCode.cliPath must be blank or the full path of a local claude, claude.exe or claude.cmd');
   const merged = (path) => {
     const v = path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), patch);
     return v !== undefined ? v : path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), current);

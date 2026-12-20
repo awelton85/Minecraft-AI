@@ -107,8 +107,9 @@ export class ClaudeCodeProvider {
     const cmd = this.buildCommand(systemFile);
     // With an API key in the environment the CLI would bill that instead of the plan.
     const env = { ...this.baseEnv };
-    delete env.ANTHROPIC_API_KEY;
-    delete env.ANTHROPIC_AUTH_TOKEN;
+    // ...and these would route it to another endpoint/cloud. Windows env names are case-insensitive.
+    const STRIP = /^(ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|ANTHROPIC_BASE_URL|ANTHROPIC_BEDROCK_BASE_URL|ANTHROPIC_VERTEX_BASE_URL|ANTHROPIC_VERTEX_PROJECT_ID|ANTHROPIC_FOUNDRY_.*|CLAUDE_CODE_USE_BEDROCK|CLAUDE_CODE_USE_VERTEX|CLAUDE_CODE_USE_FOUNDRY|AWS_BEARER_TOKEN_BEDROCK)$/i;
+    for (const k of Object.keys(env)) if (STRIP.test(k)) delete env[k];
     Object.assign(env, {
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_TELEMETRY: '1', DISABLE_AUTOUPDATER: '1',
       CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1', CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1', CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS: '1',
@@ -131,7 +132,7 @@ export class ClaudeCodeProvider {
       };
       const onAbort = () => { killTree(child, this.platform); finish(reject, abortError()); };
       try {
-        child = spawn(cmd.command, cmd.args, { cwd: dirs.work, env, shell: cmd.shell, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+        child = spawn(cmd.command, cmd.args, { cwd: dirs.work, env, shell: cmd.shell, windowsHide: true, detached: this.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
       } catch (err) {
         return finish(reject, spawnError(err, this.cliPath));
       }
@@ -257,7 +258,7 @@ function killTree(child, platform) {
   if (!child || child.exitCode !== null || child.pid == null) return;
   try {
     if (platform === 'win32') spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
-    else child.kill('SIGKILL');
+    else { try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); } } // whole process group (spawned detached)
   } catch { /* already gone */ }
 }
 

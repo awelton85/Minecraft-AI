@@ -143,6 +143,7 @@ export class BotRunner {
       if (ended) return;
       ended = true;
       clearTimeout(spawnTimeout);
+      try { this._retreatAbort?.abort(new Error('disconnected')); } catch { /* ignore */ }
       this.onDisconnected(bot, reason);
     });
   }
@@ -213,6 +214,7 @@ export class BotRunner {
 
     let lastPos = null;
     bot.on('death', () => {
+      try { this._retreatAbort?.abort(new Error('died')); } catch { /* ignore */ }
       const pos = lastPos || bot.entity?.position;
       const dimension = dimName(bot);
       if (pos) this.memory.recordDeath({ x: pos.x, y: pos.y, z: pos.z, dimension, cause: this._lastDamage || 'unknown' });
@@ -294,7 +296,7 @@ export class BotRunner {
           this.agent.notify(`Stopped ${action.name}: a ${attacker.name} is attacking you (health ${Math.round(bot.health)}/20). ${odds.fight ? 'Fighting back.' : `Retreating: ${odds.reason}.`}`, { urgent: true });
         }
         if (!odds.fight) {
-          if (bot.pvp.target) { try { bot.pvp.stop(); } catch { /* ignore */ } }
+          if (bot.pvp.target) { try { bot.pvp.forceStop(); } catch { /* ignore */ } }
           reflexRetreat(this, bot, odds.reason);
         } else if (!bot.pvp.target) {
           this.log.info(`Defending against ${attacker.name}${far ? ' (closing in on a ranged attacker)' : ''}`);
@@ -311,7 +313,7 @@ export class BotRunner {
           this._reflexTimer = setTimeout(() => {
             if (bot.pvp?.target !== attacker) return;
             const d = attacker.position.distanceTo(bot.entity.position);
-            bot.pvp.stop();
+            try { bot.pvp.forceStop(); } catch { /* ignore */ }
             // couldn't get to the archer (fenced in, on a ledge...): get out of its line of fire instead
             if (far && d > 4 && d > startD - 4) reflexRetreat(this, bot, `can't reach the ${attacker.name} that is shooting at you`);
           }, far ? 8_000 : 15_000);
@@ -472,9 +474,22 @@ function nearestShooter(bot, maxDist) {
   for (const e of Object.values(bot.entities)) {
     if (!e?.position || e === bot.entity || !RANGED_MOBS.has(e.name)) continue;
     const d = e.position.distanceTo(bot.entity.position);
-    if (d < bestD) { best = e; bestD = d; }
+    if (d < bestD && canSee(bot, e)) { best = e; bestD = d; }
   }
   return best;
+}
+
+/** True when no solid block lies between the bot's eyes and the entity (so it could be shooting at us). */
+function canSee(bot, e) {
+  try {
+    const from = bot.entity.position.offset(0, bot.entity.height ?? 1.62, 0);
+    const to = e.position.offset(0, (e.height ?? 1.8) * 0.85, 0);
+    const delta = to.minus(from);
+    const dist = delta.norm();
+    if (dist < 1) return true;
+    const hit = bot.world.raycast(from, delta.scaled(1 / dist), dist, (b) => b.boundingBox === 'block' && !/glass|leaves|fence|bars|pane/.test(b.name));
+    return !hit;
+  } catch { return true; }
 }
 
 function nearestHostile(bot, maxDist) {

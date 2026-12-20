@@ -630,7 +630,7 @@ function llmFieldset() {
   h('div', { class: 'fgrid' },
     h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Model' }), h('div', { class: 'grp' }, ccTxt, ccSel, ccDl)),
     fieldEl({ p: 'llm.claudeCode.effort', l: 'Effort', t: 'select', o: ['low', 'medium', 'high', 'xhigh', 'max'] }),
-    fieldEl({ p: 'llm.claudeCode.cliPath', l: 'CLI path', t: 'text', help: 'blank = "claude" from PATH (on Windows claude.exe or claude.cmd)' }),
+    fieldEl({ p: 'llm.claudeCode.cliPath', l: 'CLI path', t: 'text', help: 'blank = "claude" from PATH. Otherwise the full path of a local claude, claude.exe or claude.cmd (other programs are refused)' }),
     num('llm.claudeCode.timeoutSeconds', 'Timeout (seconds)'),
     h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Check' }), h('div', { class: 'grp' }, tBtn('claude-code', 'tCc'), testRes('tCc')))),
   h('h4', { text: 'LM Studio' }),

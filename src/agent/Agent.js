@@ -106,7 +106,7 @@ export class Agent extends EventEmitter {
     // while an owner is online; otherwise reflexes handle them and the model hears about it later.
     // A person talking to the bot (source 'person') always wakes it; other bots ('bot') do not.
     if (source !== 'person' && this.agentCfg.pauseWhenOwnerAway !== false && !this.ownerOnline()) {
-      if (abortAny || (urgent && this.currentAction?.interruptible)) this.abortAction('interrupted: ' + text.slice(0, 80), { interrupted: true });
+      if (source !== 'bot' && (abortAny || (urgent && this.currentAction?.interruptible))) this.abortAction('interrupted: ' + text.slice(0, 80), { interrupted: true });
       passive = true;
     }
     if (passive) {
@@ -531,7 +531,7 @@ export class Agent extends EventEmitter {
     const bot = this.runner.bot;
     this.runner.cancelReflexFight?.();
     // A reflex fight must not tug against a new non-combat action.
-    if (call.name !== 'attack' && bot?.pvp?.target) { try { bot.pvp.stop(); } catch { /* ignore */ } }
+    if (call.name !== 'attack' && bot?.pvp?.target) { try { bot.pvp.forceStop(); } catch { /* ignore */ } }
 
     const key = `${call.name}:${JSON.stringify(call.args || {})}`;
     const controller = new AbortController();
