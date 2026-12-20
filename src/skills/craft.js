@@ -239,9 +239,15 @@ async function recoverTable(ctx, info) {
     const cur = blockAtSafe(ctx.bot, t.position);
     if (cur?.name !== 'crafting_table') return false;
     if (ctx.bot.entity.position.distanceTo(t.position.offset(0.5, 0.5, 0.5)) > 4) return false;
+    const have = () => ctx.bot.inventory.items().filter((i) => i.name === 'crafting_table').reduce((a, i) => a + i.count, 0);
+    const before = have();
     await digBlock(ctx, cur, { timeoutMs: 6000 });
     await collectDrops(ctx, t.position.offset(0.5, 0.5, 0.5), { radius: 4, maxMs: 2500 });
-    return true;
+    // only claim it if it is really back in the inventory (the pickup can lag the dig)
+    for (let i = 0; i < 15 && have() <= before; i++) await new Promise((r) => setTimeout(r, 100));
+    if (have() > before) return true;
+    info.dropped = true;
+    return false;
   } catch (e) {
     if (e.message === 'Aborted') throw e;
     return false;
@@ -291,6 +297,11 @@ export async function craftItem(ctx, rawName, count = 1) {
         const i = notes.findIndex((n) => n.startsWith('placed crafting_table'));
         if (i >= 0) notes.splice(i, 1);
         notes.push('picked the crafting_table back up');
+      } else if (tableInfo.dropped) {
+        const i = notes.findIndex((n) => n.startsWith('placed crafting_table'));
+        if (i >= 0) notes.splice(i, 1);
+        const q = tableInfo.table.position;
+        notes.push(`broke the crafting_table but did not pick it up: it lies on the ground near ${q.x}, ${q.y}, ${q.z} (pickup_items)`);
       }
     }
   }

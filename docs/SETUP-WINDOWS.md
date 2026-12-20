@@ -100,6 +100,7 @@ Under **Settings → General**, in this order:
 - **Owners**: replace the placeholder `YourMinecraftName` with your Minecraft username (exactly as in game). The bots only obey owners, and they only work on their own while an owner is online (see section 10).
 - **LLM provider**:
   - *Claude API*: paste your API key from https://console.anthropic.com/ and click **Save key**, then **Test connection**.
+  - *Claude subscription*: see "Using your Claude subscription" below section 7.
   - *LM Studio*: see section 7.
 - **Web → password**: set one if other people use your network.
 - Click **Save settings**.
@@ -123,6 +124,17 @@ Talk to the bot in chat: `Steve_AI follow me`, `Steve_AI get 10 oak logs and mak
 4. On the dashboard, open **Settings → LLM provider → LM Studio**, click **Refresh models**, pick the model (leave it blank to use whatever is loaded), then click **Test connection**. The first test can take up to a minute while LM Studio loads the model; it shows "testing…" until then. Finally click **Save settings** at the bottom of the page.
 5. Set **Tool mode** to *auto*. If the model often "talks about" actions instead of doing them, set it to *json*.
 6. Set *Context tokens* to match what you loaded the model with. **16k is the practical minimum**: the bot's tool list and instructions alone take about 6k tokens. With less, the bot stops and the dashboard says the context is too small.
+
+### Using your Claude subscription
+
+Instead of an API key you can run the bots on your Claude plan through the Claude Code CLI.
+
+1. Install Claude Code from https://claude.com/claude-code.
+2. Open a terminal and run `claude` once. Log in with your Claude account, then exit.
+3. On the dashboard open **Settings → LLM provider**, choose **Claude subscription**, pick a model (`sonnet` is the default; `opus`, `haiku` and `fable` also work) and click **Test connection**, then **Save settings**.
+   - If the test says the CLI was not found, put its full path in **CLI path** (for example `C:\Users\you\AppData\Roaming\npm\claude.cmd` or the `claude.exe` the installer created).
+
+Things to know: usage counts against your plan's usage limits (the dashboard shows "Claude plan usage limit reached" when you hit them and the bots wait), every turn starts a CLI process (adds 1-2 seconds) and resends the whole conversation, and this provider is less tested than the Claude API one. The CLI runs with its tools, MCP servers and settings switched off, so it can only answer with text. An `ANTHROPIC_API_KEY` in your environment is ignored for these calls so the plan is billed.
 
 **Fallback provider**: choose LM Studio as the fallback while using Claude (or the other way around). The bots then switch over automatically if the primary provider keeps failing, for example when the internet is down. They retry the primary every 10 minutes.
 
@@ -158,6 +170,7 @@ Address them by name in chat. `everyone …` goes to all of them. Bot-to-bot cha
 3. Run **`setup.bat`** again. It installs any new dependencies and skips downloads you already have.
    - Or, in a terminal, run `npm install`.
    - In PowerShell, type `npm.cmd install` instead (see Troubleshooting).
+   - This also re-applies the project's fixes to the Minecraft libraries. You should see "Applying patches..." followed by a line with a tick for each library. Never skip this step after an update.
 4. Start the server and the bots as usual.
 
 Your world, settings, API key and the bots' memories are kept.
@@ -171,6 +184,7 @@ Your world, settings, API key and the bots' memories are kept.
 | "Kicked: … logged in from another location" | Two copies of the bot program are running, or a player uses the bot's name. |
 | Bot ignores me | Your exact username must be in **Owners**, or enable *Listen to everyone*. |
 | "Claude API key is invalid" | Re-enter the key in Settings and click Test connection. |
+| "Claude Code is not signed in" / "Claude Code CLI not found" | Run `claude` once in a terminal and log in, or set the CLI path in Settings. |
 | "Cannot reach LM Studio" | LM Studio's server is not started, or it's on another PC without *Serve on Local Network*. |
 | Mic button says it needs a secure page | Open the dashboard with `https://`, not `http://`. |
 | Can't open the dashboard or join from another PC | Windows Firewall (section 3) or the network is set to *Public*. |

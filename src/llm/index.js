@@ -1,7 +1,8 @@
 import { AnthropicProvider } from './anthropic.js';
 import { OpenAICompatProvider } from './openai.js';
+import { ClaudeCodeProvider } from './claudecode.js';
 
-export const PROVIDERS = ['anthropic', 'lmstudio'];
+export const PROVIDERS = ['anthropic', 'lmstudio', 'claude-code'];
 
 /**
  * Creates a provider from settings. `override` = character-level { provider, model }.
@@ -31,15 +32,25 @@ export function createProvider(name, settings, settingsManager, override = {}) {
       contextTokens: cfg.contextTokens,
     });
   }
+  if (name === 'claude-code') {
+    const cfg = llm.claudeCode || {};
+    return new ClaudeCodeProvider({
+      model: override.model || cfg.model,
+      effort: cfg.effort,
+      cliPath: cfg.cliPath,
+      timeoutSeconds: cfg.timeoutSeconds,
+    });
+  }
   throw new Error(`Unknown LLM provider "${name}" (use one of: ${PROVIDERS.join(', ')})`);
 }
 
 export function describeLLMError(err) {
-  return AnthropicProvider.describeError(err) || OpenAICompatProvider.describeError(err) || err?.message || String(err);
+  return ClaudeCodeProvider.describeError(err) || AnthropicProvider.describeError(err) || OpenAICompatProvider.describeError(err) || err?.message || String(err);
 }
 
 export function isRetryableLLMError(provider, err) {
   if (err?.name === 'AbortError') return false;
   if (provider?.name === 'anthropic') return AnthropicProvider.isRetryable(err);
+  if (provider?.name === 'claude-code') return ClaudeCodeProvider.isRetryable(err);
   return true;
 }

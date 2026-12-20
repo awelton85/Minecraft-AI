@@ -519,6 +519,7 @@ const FIELDS = [
     { p: 'agent.historyCompactAt', l: 'Compact history at (messages)', t: 'number' },
     { p: 'agent.actionTimeoutSeconds', l: 'Action timeout (s)', t: 'number' },
     { p: 'agent.stuckSeconds', l: 'Stuck watchdog (s)', t: 'number' },
+    { p: 'agent.baseProtectRadius', l: 'Protect base floors within (blocks, 0 = off)', t: 'number' },
     { p: 'agent.chatMaxLength', l: 'Max chat message length', t: 'number' },
     { p: 'agent.botsTalkToBots', l: 'Bots talk to bots', t: 'select', o: ['never', 'when-addressed', 'always'] },
   ] },
@@ -547,7 +548,7 @@ let form = null, original = null, settingsDirty = false, lmModels = [];
 const inputs = new Map();
 
 function markDirty() { settingsDirty = true; $('#saveMsg').textContent = 'Unsaved changes'; }
-const MINS = { 'agent.idleThinkSeconds': [5], 'agent.maxStepsPerTurn': [1, 50], 'agent.actionTimeoutSeconds': [10], 'agent.historyCompactAt': [10], 'agent.stuckSeconds': [3], 'reconnect.initialDelaySeconds': [1], 'reconnect.maxDelaySeconds': [1], 'server.port': [1, 65535], 'web.port': [1, 65535], 'llm.anthropic.maxTokens': [256], 'llm.lmstudio.maxTokens': [256], 'llm.lmstudio.contextTokens': [12288], 'llm.lmstudio.temperature': [0, 2], 'agent.chatMaxLength': [20, 256] };
+const MINS = { 'agent.idleThinkSeconds': [5], 'agent.maxStepsPerTurn': [1, 50], 'agent.actionTimeoutSeconds': [10], 'agent.historyCompactAt': [10], 'agent.stuckSeconds': [3], 'agent.baseProtectRadius': [0, 64], 'reconnect.initialDelaySeconds': [1], 'reconnect.maxDelaySeconds': [1], 'server.port': [1, 65535], 'web.port': [1, 65535], 'llm.anthropic.maxTokens': [256], 'llm.lmstudio.maxTokens': [256], 'llm.lmstudio.contextTokens': [12288], 'llm.lmstudio.temperature': [0, 2], 'llm.claudeCode.timeoutSeconds': [10, 1800], 'agent.chatMaxLength': [20, 256] };
 function fieldEl(f) {
   const val = getPath(form, f.p);
   let input;
@@ -571,11 +572,11 @@ function modelField(path, label, listId, opts) {
 function llmFieldset() {
   const fs = h('fieldset', null, h('legend', { text: 'LLM provider' }));
   const radios = h('div', { class: 'radios' });
-  for (const [v, t] of [['anthropic', 'Claude API'], ['lmstudio', 'LM Studio (local)']]) {
+  for (const [v, t] of [['anthropic', 'Claude API'], ['lmstudio', 'LM Studio (local)'], ['claude-code', 'Claude subscription']]) {
     radios.append(h('label', { class: 'chk' }, h('input', { type: 'radio', name: 'prov', value: v, checked: form.llm.provider === v, onchange: () => { form.llm.provider = v; markDirty(); } }), t));
   }
   const fb = h('select', { onchange: (e) => { form.llm.fallbackProvider = e.target.value; markDirty(); } },
-    ['none', 'anthropic', 'lmstudio'].map((o) => h('option', { value: o, text: o, selected: o === form.llm.fallbackProvider })));
+    ['none', 'anthropic', 'lmstudio', 'claude-code'].map((o) => h('option', { value: o, text: o, selected: o === form.llm.fallbackProvider })));
   const dl = h('datalist', { id: 'claudeModels' }, MODELS.map((m) => h('option', { value: m })));
   const sel = h('select', { onchange: (e) => { if (e.target.value) { form.llm.anthropic.model = e.target.value; txt.value = e.target.value; markDirty(); } } },
     h('option', { value: '', text: 'Choose...' }), MODELS.map((m) => h('option', { value: m, text: m })));
@@ -597,6 +598,11 @@ function llmFieldset() {
     catch (e) { out.className = 'err'; out.textContent = e.message; }
   } });
   const num = (p, l) => fieldEl({ p, l, t: 'number' });
+  const CC_MODELS = ['sonnet', 'opus', 'haiku', 'fable'];
+  const ccDl = h('datalist', { id: 'ccModels' }, CC_MODELS.map((m) => h('option', { value: m })));
+  const ccTxt = h('input', { type: 'text', list: 'ccModels', value: form.llm.claudeCode.model, placeholder: 'alias or full model id', oninput: (e) => { form.llm.claudeCode.model = e.target.value; markDirty(); } });
+  const ccSel = h('select', { onchange: (e) => { if (e.target.value) { form.llm.claudeCode.model = e.target.value; ccTxt.value = e.target.value; markDirty(); } } },
+    h('option', { value: '', text: 'Choose...' }), CC_MODELS.map((m) => h('option', { value: m, text: m })));
   const lmModel = h('select', { onchange: (e) => { form.llm.lmstudio.model = e.target.value; lmTxt.value = e.target.value; markDirty(); } });
   const lmTxt = h('input', { type: 'text', value: form.llm.lmstudio.model, placeholder: 'model id (blank = whatever is loaded)', oninput: (e) => { form.llm.lmstudio.model = e.target.value; markDirty(); } });
   const fillModels = () => {
@@ -619,6 +625,14 @@ function llmFieldset() {
     fieldEl({ p: 'llm.anthropic.refusalFallback', l: 'Fall back to another model on refusal', t: 'bool' }),
     h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Anthropic API key ', keyState), h('div', { class: 'grp' }, key, keyBtn, S.secrets.anthropicApiKey ? keyClr : null)),
     h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Check' }), h('div', { class: 'grp' }, tBtn('anthropic', 'tAnth'), testRes('tAnth')))),
+  h('h4', { text: 'Claude subscription (Claude Code CLI)' }),
+  h('p', { class: 'help', text: 'Runs each request through the Claude Code CLI, billed to your Claude plan. Install Claude Code and run `claude` once in a terminal to sign in.' }),
+  h('div', { class: 'fgrid' },
+    h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Model' }), h('div', { class: 'grp' }, ccTxt, ccSel, ccDl)),
+    fieldEl({ p: 'llm.claudeCode.effort', l: 'Effort', t: 'select', o: ['low', 'medium', 'high', 'xhigh', 'max'] }),
+    fieldEl({ p: 'llm.claudeCode.cliPath', l: 'CLI path', t: 'text', help: 'blank = "claude" from PATH. Otherwise the full path of a local claude, claude.exe or claude.cmd (other programs are refused)' }),
+    num('llm.claudeCode.timeoutSeconds', 'Timeout (seconds)'),
+    h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Check' }), h('div', { class: 'grp' }, tBtn('claude-code', 'tCc'), testRes('tCc')))),
   h('h4', { text: 'LM Studio' }),
   h('div', { class: 'fgrid' },
     fieldEl({ p: 'llm.lmstudio.baseUrl', l: 'Base URL', t: 'text' }),
@@ -719,7 +733,7 @@ function renderCharEditor() {
     h('h4', { text: 'LLM override' }),
     h('div', { class: 'fgrid' },
       fld('Provider', h('select', { onchange: (e) => { d.llm.provider = e.target.value; } },
-        [['', '(use global)'], ['anthropic', 'Claude API'], ['lmstudio', 'LM Studio']].map(([v, t]) => h('option', { value: v, text: t, selected: v === d.llm.provider })))),
+        [['', '(use global)'], ['anthropic', 'Claude API'], ['lmstudio', 'LM Studio'], ['claude-code', 'Claude subscription']].map(([v, t]) => h('option', { value: v, text: t, selected: v === d.llm.provider })))),
       fld('Model', h('input', { type: 'text', list: 'claudeModels', value: d.llm.model, placeholder: '(use global)', oninput: (e) => { d.llm.model = e.target.value; } }))),
     h('h4', { text: 'Voice (browser text-to-speech)' }),
     h('div', { class: 'fgrid' },

@@ -402,8 +402,9 @@ tests.surface = async () => {
   await sleep(1500);
   const y0 = bot.entity.position.y;
   const r = await run(ctx, 'come_up_to_surface');
+  const y1 = bot.entity.position.y; // before the cleanup below: the bot may be standing on the tube
   await mc(`fill -5 83 -9 -3 92 -7 air`); // remove the test tube
-  check('come_up_to_surface from 1x1 shaft', r.ok && bot.entity.position.y > y0 + 5, `${r.out ?? r.err?.message} y=${bot.entity.position.y}`);
+  check('come_up_to_surface from 1x1 shaft', r.ok && y1 > y0 + 5, `${r.out ?? r.err?.message} y=${y1}`);
 };
 
 tests.wallstep = async () => {
@@ -412,7 +413,8 @@ tests.wallstep = async () => {
   // then stalled forever. moveTo()/getMovements() apply util.applyPhysicsFix(); we reset it first to prove that.
   const { moveTo, goals } = await import('../src/skills/util.js');
   const X = 300, Y = 200, Z = 300;
-  await setup([`tp ${B} ${X} ${Y + 4} ${Z}`]);
+  // build first (forceloaded), then teleport: teleporting into the empty sky at y=200 killed the bot by a fall
+  await setup([`forceload add ${X - 3} ${Z - 3} ${X + 3} ${Z + 3}`]);
   await sleep(1500);
   await mc(`fill ${X - 3} ${Y - 1} ${Z - 3} ${X + 3} ${Y + 6} ${Z + 3} stone`);
   await mc(`fill ${X} ${Y} ${Z} ${X} ${Y + 5} ${Z} air`);          // 1x1 shaft
@@ -469,6 +471,10 @@ tests.stuck = async () => {
   r = await run(ctx, 'go_to', { x: f.x, y: f.y, z: f.z + 8, range: 1 });
   dt = Date.now() - t0;
   check('go_to from sealed bedrock cell fails/escapes in bounded time', dt < 90000, `${dt}ms ${r.out ?? r.err?.message}`);
+  // move the bot off the cell before removing it: removing its floor dropped it to its death, which lost the next
+  // test's items and hung it
+  await mc(`tp ${B} ${ARENA.x} ${ARENA.y} ${ARENA.z}`);
+  await sleep(500);
   await mc(`fill ${W.x - 1} ${W.y - 1} ${W.z - 1} ${W.x + 1} ${W.y + 5} ${W.z + 1} air`);
   await mc(`fill ${T.x - 1} ${T.y - 1} ${T.z - 1} ${T.x + 1} ${T.y + 1} ${T.z + 1} air`);
 };
@@ -483,7 +489,7 @@ tests.windows = async () => {
   await arena([`give ${B} chest 1`, `give ${B} oak_planks 8`]);
   const f = here();
   let r = await run(ctx, 'place_block', { block: 'chest', x: f.x + 2, y: f.y, z: f.z });
-  const opened = new Promise((res) => bot.once('windowOpen', res));
+  const opened = new Promise((res, rej) => { bot.once('windowOpen', res); setTimeout(() => rej(new Error('chest window never opened (no chest placed?)')), 15000); });
   const p = run(ctx, 'chest_list');
   await opened;
   await sleep(50);
@@ -642,6 +648,7 @@ tests.grief = async () => {
   r = await run(ctx, 'collect_block', { block: 'oak_planks', count: 2 });
   check('collect_block refuses planks of a build', !r.ok && /force/.test(r.err.message), r.err?.message);
   await mc(`setblock ${f.x + 3} ${f.y} ${f.z - 5} chest`);
+  await sleep(800); // the console command is asynchronous: let the block reach the bot before dig_block_at looks
   r = await run(ctx, 'collect_block', { block: 'chest' });
   check('collect_block refuses chests', !r.ok && /force/.test(r.err.message), r.err?.message);
   r = await run(ctx, 'collect_block', { block: 'wheat' });
@@ -786,6 +793,209 @@ tests.names = async () => {
   check('dirt includes grass_block', /grass_block/.test(names(u.resolveBlock, 'dirt')));
   check('sand includes red_sand', /red_sand/.test(names(u.resolveBlock, 'sand')));
   check('food = edible items', /cooked_beef/.test(names(u.resolveItem, 'food')));
+};
+
+// ============================================================ new tools / robustness (scan_blocks, go_to targets, message_bot, ...)
+
+tests.scanmap = async () => {
+  await arena([]);
+  const f = here();
+  await mc(`fill ${f.x + 2} ${f.y} ${f.z - 1} ${f.x + 2} ${f.y + 1} ${f.z + 1} stone`);
+  // liquids in floor pockets (stone underneath) so they can't spread over the floating arena
+  await mc(`fill ${f.x - 3} ${f.y - 2} ${f.z - 3} ${f.x - 2} ${f.y - 2} ${f.z} stone`);
+  await mc(`setblock ${f.x - 2} ${f.y - 1} ${f.z} water`);
+  await mc(`setblock ${f.x - 3} ${f.y - 1} ${f.z - 3} lava`);
+  await mc(`setblock ${f.x} ${f.y} ${f.z + 3} torch`);
+  await sleep(800);
+  let r = await run(ctx, 'scan_blocks', {});
+  console.log(r.out);
+  const lines = (r.out ?? '').split('\n');
+  check('scan_blocks: legend, @, water/lava/solid/passable distinguished', r.ok && /@/.test(r.out) && /S=stone/.test(r.out) && /~/.test(r.out) && /\^/.test(r.out) && /t=torch/.test(r.out) && /LAVA in view/.test(r.out), `${r.out?.length} chars`);
+  const rowOf = (tag) => lines[lines.findIndex((l) => l.includes(tag)) + 1 + 4]; // radius 4: the bot's row is the 5th
+  check('scan_blocks: the bot\'s row shows the stone east of it at feet level', rowOf('(+0 feet)') === '....@.S..', rowOf('(+0 feet)'));
+  check('scan_blocks: ...and the water pocket west of it in the floor', rowOf('(-1 floor)') === 'MM~MMMMMM', rowOf('(-1 floor)'));
+  check('scan_blocks: identical/air layers collapsed', /all air|same as/.test(r.out));
+  const t0 = performance.now();
+  r = await run(ctx, 'scan_blocks', { radius: 8, up: 6, down: 6 });
+  const dt = performance.now() - t0;
+  check('scan_blocks radius 8 fast and bounded', r.ok && dt < 200 && r.out.length < 3000, `${Math.round(dt)}ms ${r.out?.length} chars`);
+  // in a hole
+  await mc(`fill ${f.x + 8} ${f.y} ${f.z - 1} ${f.x + 10} ${f.y + 2} ${f.z + 1} stone`);
+  await mc(`fill ${f.x + 9} ${f.y} ${f.z} ${f.x + 9} ${f.y + 1} ${f.z} air`);
+  await mc(`tp ${B} ${f.x + 9} ${f.y} ${f.z}`);
+  await sleep(1200);
+  r = await run(ctx, 'scan_blocks', { radius: 2 });
+  check('scan_blocks notices "in a hole"', r.ok && /in a hole/.test(r.out), r.out?.split('\n').at(-1));
+  await mc(`fill ${f.x - 3} ${f.y - 2} ${f.z - 3} ${f.x - 2} ${f.y - 2} ${f.z} air`);
+  await mc(`fill ${f.x - 3} ${f.y - 1} ${f.z - 3} ${f.x - 2} ${f.y - 1} ${f.z} smooth_stone`);
+};
+
+tests.goto2 = async () => {
+  await arena([]);
+  const f = here();
+  await mc(`setblock ${f.x + 10} ${f.y} ${f.z + 6} crafting_table`);
+  await mc(`execute at ${B} run summon cow ~-9 ~ ~-7 {NoAI:1b}`);
+  await sleep(1500);
+  let r = await run(ctx, 'go_to', { target: 'nearest crafting_table' });
+  check('go_to nearest <block>', r.ok && bot.entity.position.distanceTo(f.offset(10, 0, 6)) < 5, r.out ?? r.err?.message);
+  r = await run(ctx, 'go_to', { target: 'nearest cow' });
+  check('go_to nearest <mob>', r.ok && bot.entity.position.distanceTo(f.offset(-9, 0, -7)) < 4, r.out ?? r.err?.message);
+  r = await run(ctx, 'go_to', { target: 'cows' });
+  check('go_to bare mob type (plural)', r.ok, r.out ?? r.err?.message);
+  ctx.memory.setPlace('camp', { x: f.x + 5, y: f.y, z: f.z - 8, dimension: 'overworld' });
+  r = await run(ctx, 'go_to', { target: 'Camp' });
+  check('go_to saved place', r.ok && bot.entity.position.distanceTo(f.offset(5, 0, -8)) < 3.5, r.out ?? r.err?.message);
+  r = await run(ctx, 'go_to', { target: `${f.x}, ${f.y}, ${f.z}` });
+  check('go_to coordinates given as a target string', r.ok && bot.entity.position.distanceTo(f) < 2, r.out ?? r.err?.message);
+  r = await run(ctx, 'go_to_place', { name: 'camp' });
+  check('retired go_to_place still works (alias)', r.ok && /camp/.test(r.out), r.out ?? r.err?.message);
+  r = await run(ctx, 'go_to', { target: 'atlantis' });
+  check('go_to unknown target explains', !r.ok && /not an online player, a saved place/.test(r.err.message) && /camp/.test(r.err.message), r.err?.message);
+  r = await run(ctx, 'go_to', {});
+  check('go_to without target or coords explains', !r.ok && /x and z/.test(r.err.message));
+  r = await run(ctx, 'go_to', { target: 'nearest diamond_block' });
+  check('go_to nearest missing block explains', !r.ok && /No diamond_block within/.test(r.err.message), r.err?.message);
+  const { bot: b2 } = await makeBot('SkillTestB');
+  try {
+    await mc(`tp SkillTestB ${f.x - 6} ${f.y} ${f.z + 8}`);
+    await sleep(2000);
+    r = await run(ctx, 'go_to', { target: 'SkillTestB' });
+    check('go_to player', r.ok && bot.entity.position.distanceTo(b2.entity.position) < 4.5, r.out ?? r.err?.message);
+    r = await run(ctx, 'go_to_player', { name: 'SkillTestB', distance: 2 });
+    check('retired go_to_player still works (alias)', r.ok, r.out ?? r.err?.message);
+  } finally { b2.quit(); }
+  await mc('kill @e[type=cow]');
+};
+
+tests.targets = async () => {
+  // sleep in / use a SPECIFIC bed and chest ("our chest at x,y,z"), even when another one is closer
+  await arena([`give ${B} cobblestone 16`]);
+  const f = here();
+  await mc(`setblock ${f.x + 2} ${f.y} ${f.z} chest`);
+  await mc(`setblock ${f.x - 15} ${f.y} ${f.z + 12} chest`);
+  await mc(`setblock ${f.x + 3} ${f.y} ${f.z + 2} red_bed[part=foot,facing=east]`);
+  await mc(`setblock ${f.x + 4} ${f.y} ${f.z + 2} red_bed[part=head,facing=east]`);
+  await mc(`setblock ${f.x - 14} ${f.y} ${f.z - 14} blue_bed[part=foot,facing=west]`);
+  await mc(`setblock ${f.x - 15} ${f.y} ${f.z - 14} blue_bed[part=head,facing=west]`);
+  await sleep(800);
+  const far = { x: f.x - 15, y: f.y, z: f.z + 12 };
+  let r = await run(ctx, 'chest_deposit', { items: 'cobblestone', ...far });
+  check('chest_deposit into the chest at x,y,z (not the nearest)', r.ok && r.out.includes(`${far.x}, ${far.y}, ${far.z}`), r.out ?? r.err?.message);
+  r = await run(ctx, 'chest_list', far);
+  check('chest_list at x,y,z', r.ok && /cobblestone/.test(r.out), r.out ?? r.err?.message);
+  await mc('time set night');
+  await sleep(500);
+  r = await run(ctx, 'sleep', { x: f.x - 14, y: f.y, z: f.z - 14 });
+  check('sleep in the bed at x,y,z', r.ok && bot.entity.position.distanceTo(f.offset(-14, 0, -14)) < 4, r.out ?? r.err?.message);
+  await mc('time set night');
+  await sleep(500); // let the time update reach the bot
+  r = await run(ctx, 'sleep', { x: f.x + 7, y: f.y, z: f.z + 7 });
+  check('sleep at x,y,z without a bed explains', !r.ok && /no bed at/i.test(r.err.message), r.err?.message);
+  await mc('time set day');
+};
+
+tests.base = async () => {
+  await arena([`give ${B} stone_shovel 1`, `give ${B} stone_pickaxe 1`]);
+  const f = here();
+  ctx.memory.setPlace('home', { x: f.x, y: f.y, z: f.z, dimension: 'overworld', note: '' });
+  // dirt floor patch inside the base (3 blocks away) and outside it (16 blocks away)
+  await mc(`fill ${f.x + 3} ${f.y - 4} ${f.z - 2} ${f.x + 5} ${f.y - 1} ${f.z + 2} dirt`);
+  await mc(`fill ${f.x + 16} ${f.y - 1} ${f.z} ${f.x + 16} ${f.y - 1} ${f.z} dirt`);
+  await sleep(800);
+  let r = await run(ctx, 'collect_block', { block: 'dirt', count: 1, maxDistance: 24 });
+  const inside = bot.blockAt(f.offset(3, -1, 0))?.name;
+  check('collect_block skips the base floor and mines outside it', r.ok && bot.blockAt(f.offset(16, -1, 0))?.name !== 'dirt' && inside === 'dirt', `${r.out ?? r.err?.message} inside=${inside}`);
+  await mc(`tp ${B} ${f.x + 4} ${f.y} ${f.z}`);
+  await sleep(1200);
+  r = await run(ctx, 'go_to', { x: f.x + 4, y: f.y - 3, z: f.z, range: 0 });
+  check('pathfinder will not dig down through a base floor', !r.ok && bot.blockAt(f.offset(4, -1, 0))?.name === 'dirt', r.out ?? r.err?.message);
+  r = await run(ctx, 'mine_to', { y: f.y - 3, direction: 'east' });
+  check('mine_to refuses to dig into the base floor', /floor of the base "home"/.test(r.out ?? r.err?.message), r.out ?? r.err?.message);
+  ctx.memory.removePlace('home');
+  await sleep(2100); // zone cache
+  r = await run(ctx, 'go_to', { x: f.x + 4, y: f.y - 3, z: f.z, range: 0 });
+  check('...and digs there once the place is no longer a base', r.ok, r.out ?? r.err?.message);
+  await mc(`fill ${f.x + 3} ${f.y - 4} ${f.z - 2} ${f.x + 5} ${f.y - 2} ${f.z + 2} air`);
+  await mc(`fill ${f.x + 3} ${f.y - 1} ${f.z - 2} ${f.x + 5} ${f.y - 1} ${f.z + 2} smooth_stone`);
+};
+
+tests.retreat = async () => {
+  await arena([`give ${B} wooden_sword 1`, `effect give ${B} saturation 5 10 true`]);
+  await mc(`effect give ${B} instant_health 1 5 true`);
+  await sleep(1000);
+  // hard + 6 husks: with only 4 on normal the bot sometimes kills its target before its health drops to the retreat line
+  await mc('difficulty hard');
+  const f = here();
+  for (const [dx, dz] of [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, -2]]) await mc(`summon husk ${f.x + dx} ${f.y} ${f.z + dz}`);
+  await sleep(400);
+  // start just above the retreat line (12 HP): any hit then has to trigger it (at full health the bot sometimes
+  // simply kills its target first, which proves nothing)
+  await mc(`damage ${B} 6 minecraft:generic`);
+  await sleep(300);
+  const hpStart = bot.health;
+  let r = await run(ctx, 'attack', { target: 'husk', timeoutSeconds: 30 });
+  check('attack retreats (retreat rule) when outnumbered and losing health', !r.ok && /Stopped fighting husk: (outnumbered by \d+ hostiles|health is low)/.test(r.err.message) && bot.health > 6, `${r.err?.message ?? r.out} hp=${bot.health} (at start ${hpStart})`);
+  await mc('kill @e[type=husk]');
+  await mc('difficulty peaceful');
+  await mc(`effect give ${B} instant_health 1 5`);
+  await mc('difficulty normal');
+  // a skeleton shooting from a tower
+  await mc(`fill ${f.x + 5} ${f.y} ${f.z} ${f.x + 5} ${f.y + 5} ${f.z} stone`);
+  await mc(`summon skeleton ${f.x + 5} ${f.y + 6} ${f.z} {NoAI:1b}`);
+  await sleep(1200);
+  r = await run(ctx, 'attack', { target: 'skeleton' });
+  check('attack refuses a ranged mob out of reach', !r.ok && /out of reach/.test(r.err.message), r.err?.message ?? r.out);
+  await mc('kill @e[type=skeleton]');
+  await mc(`fill ${f.x + 5} ${f.y} ${f.z} ${f.x + 5} ${f.y + 5} ${f.z} air`);
+  await mc('difficulty peaceful');
+};
+
+/**
+ * Oscillation. (1) Two bots told to go to the same spot outside a small flooded pit whose rim is 2 blocks above the
+ * water (they swim, try to climb out, sink, drift around each other): each go_to must end in bounded time.
+ * (2) A bot that keeps getting pushed back (here: teleported to its start every 2.5 s, like a current, another
+ * player or rubber-banding would) moves all the time but never gets closer. The old detector (any movement > 0.6
+ * blocks = progress) never fired and the bot looped until the 120 s move timeout; now it must stop with
+ * "going back and forth" well before that.
+ */
+tests.oscillate = async () => {
+  await arena([`effect give ${B} water_breathing 300 1 true`]);
+  const f = here();
+  const P = { x: f.x + 8, y: f.y, z: f.z };
+  const stuckMs = ctx.settings.agent.stuckSeconds * 1000;
+  const bound = 2 * Math.max(30000, stuckMs * 2.5) + 10000; // two detector windows + the pause between them
+  await mc(`fill ${P.x - 2} ${P.y - 6} ${P.z - 2} ${P.x + 2} ${P.y - 1} ${P.z + 2} stone`);
+  await mc(`fill ${P.x - 1} ${P.y - 5} ${P.z - 1} ${P.x + 1} ${P.y - 3} ${P.z + 1} water`);
+  await mc(`fill ${P.x - 1} ${P.y - 2} ${P.z - 1} ${P.x + 1} ${P.y - 1} ${P.z + 1} air`);
+  await sleep(800);
+  const { bot: b2 } = await makeBot('SkillTestB');
+  const ctx2 = makeCtx(b2, null);
+  try {
+    await mc('effect give SkillTestB water_breathing 300 1 true');
+    await mc(`tp ${B} ${P.x - 1} ${P.y - 3} ${P.z - 1}`);
+    await mc(`tp SkillTestB ${P.x + 1} ${P.y - 3} ${P.z + 1}`);
+    await sleep(1500);
+    const goal = { x: P.x - 6, y: P.y, z: P.z, range: 0 };
+    const t0 = Date.now();
+    const timed = (p) => p.then((r) => ({ ...r, dt: Date.now() - t0 }));
+    const [r1, r2] = await Promise.all([timed(run(ctx, 'go_to', goal)), timed(run(ctx2, 'go_to', goal))]);
+    const show = (r) => `${r.ok ? 'arrived' : r.err.message.slice(0, 70)} after ${Math.round(r.dt / 1000)}s`;
+    check('two bots in a flooded pit: both go_to calls end in bounded time', r1.dt < bound && r2.dt < bound, `bound ${bound / 1000}s; A: ${show(r1)}; B: ${show(r2)}`);
+  } finally {
+    b2.quit();
+    await mc(`fill ${P.x - 2} ${P.y - 6} ${P.z - 2} ${P.x + 2} ${P.y - 1} ${P.z + 2} air`);
+    await mc(`fill ${P.x - 2} ${P.y - 1} ${P.z - 2} ${P.x + 2} ${P.y - 1} ${P.z + 2} smooth_stone`);
+  }
+  // (2) pushed back again and again
+  const S = { x: f.x - 15, y: f.y, z: f.z };
+  await mc(`tp ${B} ${S.x} ${S.y} ${S.z}`);
+  await sleep(1500);
+  const iv = setInterval(() => mc(`tp ${B} ${S.x} ${S.y} ${S.z}`).catch(() => {}), 2500);
+  const t0 = Date.now();
+  const r = await run(ctx, 'go_to', { x: f.x + 15, y: f.y, z: f.z, range: 1 }).finally(() => clearInterval(iv));
+  const dt = Date.now() - t0;
+  check('pushed back over and over: detector fires ("going back and forth") instead of looping to the 120 s timeout',
+    !r.ok && /back and forth/.test(r.err.message) && dt < bound, `${Math.round(dt / 1000)}s: ${r.err?.message?.slice(0, 120) ?? r.out}`);
 };
 
 const wanted = process.argv.slice(2);

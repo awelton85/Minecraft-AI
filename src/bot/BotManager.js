@@ -127,6 +127,28 @@ export class BotManager extends EventEmitter {
     for (const r of targets) r.agent.onChat(speaker, text, { direct: true, source: from });
   }
 
+  /**
+   * message_bot: one AI bot sends a private message to another (by username or character name) or to "all".
+   * Delivery goes straight into the recipients' agents (see Agent.receiveBotMessage); the dashboard chat feed shows it.
+   * -> { error } | { recipients: [{ name, delivered, status }] }
+   */
+  messageBot(fromUsername, to, text, { interrupt = false } = {}) {
+    const eq = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+    const all = /^(all|everyone|everybody|all bots|\*)$/i.test(String(to).trim());
+    const others = [...this.runners.values()].filter((r) => !eq(r.character.username, fromUsername));
+    const targets = all ? others : others.filter((r) => eq(r.character.username, to) || eq(r.character.name, to));
+    if (!targets.length) {
+      const names = others.map((r) => r.character.username);
+      if ([...this.runners.values()].some((r) => eq(r.character.username, to))) return { error: 'You cannot message yourself.' };
+      return { error: `${to} is not another AI bot. ${names.length ? `Bots: ${names.join(', ')}.` : 'There are no other bots.'} Use chat to talk to players.` };
+    }
+    const sender = [...this.runners.values()].find((r) => eq(r.character.username, fromUsername));
+    const label = all ? 'all bots' : targets[0].character.username;
+    this.emit('chat', { ts: Date.now(), bot: sender?.character.name ?? null, from: fromUsername, text: `(to ${label}${interrupt ? ', interrupt' : ''}) ${text}`, kind: 'bot' });
+    const recipients = targets.map((r) => ({ name: r.character.username, ...r.agent.receiveBotMessage(fromUsername, text, { interrupt, toAll: all }) }));
+    return { recipients };
+  }
+
   setAutonomous(name, on) { this.runners.get(name)?.agent.setAutonomous(on); }
   stopAction(name) { this.runners.get(name)?.agent.abortAction('stopped from dashboard'); }
   setGoal(name, text) { this.runners.get(name)?.agent.setGoal(text); }
@@ -165,6 +187,7 @@ export class BotManager extends EventEmitter {
     if (providerName === 'anthropic') {
       return ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'];
     }
+    if (providerName === 'claude-code') return ['sonnet', 'opus', 'haiku', 'fable'];
     const p = createProvider(providerName, this.sm.settings, this.sm);
     return p.listModels();
   }

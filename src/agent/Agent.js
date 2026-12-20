@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createProvider, describeLLMError, isRetryableLLMError } from '../llm/index.js';
 import { isContextError } from '../llm/anthropic.js';
-import { skills, getSkill, describeState } from '../skills/index.js';
+import { availableSkills, getSkill, describeState } from '../skills/index.js';
 import { buildSystemPrompt, SUMMARY_REQUEST } from './prompt.js';
 
 const STOP_WORDS = /^(stop|halt|cancel|freeze|stay|wait|stop it|stop that)\b[\s!.]*$/i;
@@ -104,9 +104,9 @@ export class Agent extends EventEmitter {
   notify(text, { urgent = false, abortAny = false, passive = false, source = 'world' } = {}) {
     // Things that happen in the world (attacks, low health, death, reconnects) only wake the model
     // while an owner is online; otherwise reflexes handle them and the model hears about it later.
-    // A person talking to the bot (source 'person') always wakes it.
-    if (source === 'world' && this.agentCfg.pauseWhenOwnerAway !== false && !this.ownerOnline()) {
-      if (abortAny || (urgent && this.currentAction?.interruptible)) this.abortAction('interrupted: ' + text.slice(0, 80), { interrupted: true });
+    // A person talking to the bot (source 'person') always wakes it; other bots ('bot') do not.
+    if (source !== 'person' && this.agentCfg.pauseWhenOwnerAway !== false && !this.ownerOnline()) {
+      if (source !== 'bot' && (abortAny || (urgent && this.currentAction?.interruptible))) this.abortAction('interrupted: ' + text.slice(0, 80), { interrupted: true });
       passive = true;
     }
     if (passive) {
@@ -131,13 +131,7 @@ export class Agent extends EventEmitter {
       const policy = this.agentCfg.botsTalkToBots || 'when-addressed';
       if (policy === 'never') return;
       if (policy === 'when-addressed' && !mentioned && !direct) return;
-      // Bots can't keep each other talking forever: a small budget that only a human refills,
-      // plus a per-minute rate limit.
-      const now = Date.now();
-      this._botChatTimes = this._botChatTimes.filter((t) => now - t < 60_000);
-      if (this._botChatTimes.length >= 4 || this.botChatBudget <= 0) return;
-      this._botChatTimes.push(now);
-      this.botChatBudget--;
+      if (!this.takeBotBudget()) return;
     } else {
       this.botChatBudget = BOT_CHAT_BUDGET;
     }
@@ -161,6 +155,43 @@ export class Agent extends EventEmitter {
     const via = source === 'voice' ? ' (spoken)' : source === 'dashboard' ? ' (via dashboard)' : direct ? ' (whispered to you)' : '';
     // A human talking to us takes priority over whatever we're doing.
     this.notify(`${from}${via} says: "${text}"`, { urgent: !isBot, abortAny: !isBot, source: 'person' });
+  }
+
+  /**
+   * Bots can't keep each other talking forever: a small budget that only a human refills, plus a per-minute rate
+   * limit. Shared by public bot chat and message_bot. Returns false when this bot should ignore the message.
+   */
+  takeBotBudget() {
+    const now = Date.now();
+    this._botChatTimes = this._botChatTimes.filter((t) => now - t < 60_000);
+    if (this._botChatTimes.length >= 4 || this.botChatBudget <= 0) return false;
+    this._botChatTimes.push(now);
+    this.botChatBudget--;
+    return true;
+  }
+
+  /**
+   * A message_bot message from another AI bot. Delivered passively (context for this bot's next turn, no LLM call
+   * of its own) unless `interrupt`, which wakes it and cuts short an interruptible action (wait, follow, explore).
+   * Returns { delivered, status } for the sender.
+   */
+  receiveBotMessage(from, text, { interrupt = false, toAll = false } = {}) {
+    if (!this.takeBotBudget()) return { delivered: false, status: 'not delivered (too many bot messages since a human last spoke to it)' };
+    const line = `Message from ${from} (AI bot${toAll ? ', to all bots' : ''}): "${String(text).slice(0, 500)}"`;
+    const busy = this.currentAction?.name;
+    if (!this.runner.isReady()) {
+      this.notify(line, { passive: true });
+      return { delivered: true, status: 'offline, will read it after reconnecting' };
+    }
+    if (interrupt) {
+      const away = this.agentCfg.pauseWhenOwnerAway !== false && !this.ownerOnline();
+      const wasInterruptible = Boolean(this.currentAction?.interruptible);
+      this.notify(line, { urgent: true, source: 'bot' });
+      if (away) return { delivered: true, status: 'no owner online, so not woken; will read it next turn' };
+      return { delivered: true, status: busy ? (wasInterruptible ? `reading it now (stopped ${busy})` : `busy with ${busy}, will read it right after`) : 'reading it now' };
+    }
+    this.notify(line, { passive: true });
+    return { delivered: true, status: busy ? `busy with ${busy}, will see it next turn` : this.thinking ? 'will see it in a moment' : 'idle, will see it at its next turn' };
   }
 
   setGoal(text) {
@@ -482,19 +513,25 @@ export class Agent extends EventEmitter {
     this.continuePending = true;
   }
 
+  /** Tools offered to the model: every skill whose capability flags are enabled (see skills/index.js). */
+  tools() {
+    return availableSkills(this.settings);
+  }
+
   toolDefs() {
-    return skills.map((s) => ({ name: s.name, description: s.description, params: s.params }));
+    return this.tools().map((s) => ({ name: s.name, description: s.description, params: s.params }));
   }
 
   async runTool(call) {
     const skill = getSkill(call.name);
-    if (!skill) {
-      return { id: call.id, name: call.name, content: `Unknown tool "${call.name}". Available: ${skills.map((s) => s.name).join(', ')}`, isError: true };
+    const offered = this.tools();
+    if (!skill || (skill.capabilities && !offered.some((s) => s.name === skill.name))) {
+      return { id: call.id, name: call.name, content: `Unknown tool "${call.name}". Available: ${offered.map((s) => s.name).join(', ')}`, isError: true };
     }
     const bot = this.runner.bot;
     this.runner.cancelReflexFight?.();
     // A reflex fight must not tug against a new non-combat action.
-    if (call.name !== 'attack' && bot?.pvp?.target) { try { bot.pvp.stop(); } catch { /* ignore */ } }
+    if (call.name !== 'attack' && bot?.pvp?.target) { try { bot.pvp.forceStop(); } catch { /* ignore */ } }
 
     const key = `${call.name}:${JSON.stringify(call.args || {})}`;
     const controller = new AbortController();
@@ -584,7 +621,7 @@ export class Agent extends EventEmitter {
       settings: this.settings,
       memoryText: this.memory.toPromptText(),
       otherBots,
-      toolNames: skills.map((s) => s.name),
+      toolNames: this.tools().map((s) => s.name),
     });
     this.history = [];
     this.failures.clear();

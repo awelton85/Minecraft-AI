@@ -182,14 +182,91 @@ const SCAFFOLD_ITEMS = ['dirt', 'cobblestone', 'cobbled_deepslate', 'netherrack'
 
 export const isProtectedBlockName = (name) => PROTECTED_RE.test(name);
 
+// ---------------------------------------------------------------- base protection
+
+const BASE_RE = /\b(base|home|house)\b/i;
+const zoneSources = new WeakMap(); // bot -> { memory, settings, cache: {t, zones} }
+
+/** Is this saved place a base/home (explicit flag, or "base"/"home"/"house" in its name or note)? */
+export function isBasePlace(p) {
+  if (!p) return false;
+  if (p.base === true) return true;
+  if (p.base === false) return false;
+  return BASE_RE.test(p.name ?? '') || BASE_RE.test(p.note ?? '');
+}
+
+/**
+ * Protected zones around saved bases in the bot's current dimension: [{name, x, y, z, r}].
+ * Cached for 2 s (the pathfinder asks for every block it considers breaking).
+ */
+export function baseZones(bot) {
+  const src = zoneSources.get(bot);
+  if (!src?.memory?.listPlaces) return [];
+  const now = Date.now();
+  if (src.cache && now - src.cache.t < 2000) return src.cache.zones;
+  const r = Number(src.settings?.agent?.baseProtectRadius ?? 12);
+  const dim = String(bot.game?.dimension ?? 'overworld').replace('minecraft:', '');
+  let zones = [];
+  if (r > 0) {
+    try {
+      zones = src.memory.listPlaces()
+        .filter((p) => isBasePlace(p) && Number.isFinite(p.x) && Number.isFinite(p.z) && (!p.dimension || String(p.dimension).replace('minecraft:', '') === dim))
+        .map((p) => ({ name: p.name, x: p.x, y: Number.isFinite(p.y) ? p.y : 64, z: p.z, r }));
+    } catch { zones = []; }
+  }
+  src.cache = { t: now, zones };
+  return zones;
+}
+
+/**
+ * The base whose FLOOR/foundation band contains `pos` (within the radius horizontally, 1-4 blocks below the
+ * saved height), or null. Digging there would open a hole in somebody's floor.
+ */
+export function baseFloorAt(bot, pos) {
+  for (const z of baseZones(bot)) {
+    const dx = pos.x + 0.5 - z.x, dz = pos.z + 0.5 - z.z;
+    if (dx * dx + dz * dz > z.r * z.r) continue;
+    if (pos.y < z.y && pos.y >= z.y - 4) return z;
+  }
+  return null;
+}
+
+/** Any base zone containing pos (horizontal radius, -4..+12 around the saved height). */
+export function baseZoneAt(bot, pos) {
+  for (const z of baseZones(bot)) {
+    const dx = pos.x + 0.5 - z.x, dz = pos.z + 0.5 - z.z;
+    if (dx * dx + dz * dz <= z.r * z.r && pos.y >= z.y - 4 && pos.y <= z.y + 12) return z;
+  }
+  return null;
+}
+
+/** Pathfinder break-cost penalty: floors of bases are off limits (>=100 = never), the rest of a base is expensive. */
+function baseBreakPenalty(bot, block) {
+  const p = block?.position;
+  if (!p) return 0;
+  if (baseFloorAt(bot, p)) return 100;
+  return baseZoneAt(bot, p) ? 20 : 0;
+}
+
+/** Tell the base-protection rules where this bot's saved places live (called for every skill run and Movements). */
+export function trackContext(ctx) {
+  const bot = ctx?.bot;
+  if (!bot || !ctx.memory) return;
+  const src = zoneSources.get(bot);
+  if (!src || src.memory !== ctx.memory || src.settings !== ctx.settings) zoneSources.set(bot, { memory: ctx.memory, settings: ctx.settings });
+}
+
 /** Per-bot cached Movements; collectblock / pvp replace pathfinder movements so we re-apply ours before moving. */
 const movementCache = new WeakMap();
 export function getMovements(ctx, { dig = true } = {}) {
   const bot = ctx.bot;
   applyPhysicsFix(bot);
+  trackContext(ctx);
   let m = movementCache.get(bot);
   if (!m) {
     m = new Movements(bot);
+    // never dig through the floor of a saved base; other blocks there cost a lot extra
+    if (Array.isArray(m.exclusionAreasBreak)) m.exclusionAreasBreak.push((block) => baseBreakPenalty(bot, block));
     m.allowSprinting = true;
     m.allowParkour = true;
     m.digCost = 4; // prefer walking around to digging
@@ -596,8 +673,82 @@ export async function unstick(ctx) {
 }
 
 /**
+ * Stuck / oscillation detector for moveTo. "Moved more than 0.6 blocks" is not progress on its own: a bot shuttling
+ * back and forth (two bots making room for each other in a flooded pit, swimming up and sinking again) moves all the
+ * time but gets nowhere. Progress is any of:
+ *   - getting at least 1 closer to the goal than ever before in this move (goal heuristic), or
+ *   - entering a block cell not visited before in this move (a detour around an obstacle explores new ground), or
+ *   - the pathfinder digging / placing blocks.
+ * stuck: none of these for `stuckMs`.
+ * Second, stricter rule: no new best distance for `longMs` while every position since the last best lies inside a
+ * small box (<= `boxSpan` blocks across) -> stuck, even while digging/placing or wandering between a few cells.
+ * update() returns null, or { kind: 'stuck' | 'oscillating', moved } (`moved` = path length walked without progress).
+ */
+export class ProgressTracker {
+  constructor({ stuckMs, longMs = Math.max(30000, stuckMs * 2.5), boxSpan = 8, now = Date.now() } = {}) {
+    this.stuckMs = stuckMs;
+    this.longMs = longMs;
+    this.boxSpan = boxSpan;
+    this.visited = new Set();
+    this.best = Infinity;
+    this.lastProgress = now;
+    this.lastNet = now;
+    this.moved = 0;
+    this.prev = null;
+    this.box = null;
+  }
+
+  /** After an unstick attempt: fresh time windows, but remember visited cells (going back to them is no progress). */
+  reset(now = Date.now()) {
+    this.lastProgress = now;
+    this.lastNet = now;
+    this.moved = 0;
+    this.box = null;
+  }
+
+  update(pos, h, working, now = Date.now()) {
+    if (this.prev) this.moved += Math.hypot(pos.x - this.prev.x, pos.y - this.prev.y, pos.z - this.prev.z);
+    this.prev = { x: pos.x, y: pos.y, z: pos.z };
+    const key = `${Math.floor(pos.x)},${Math.floor(pos.y)},${Math.floor(pos.z)}`;
+    const fresh = !this.visited.has(key);
+    if (fresh) this.visited.add(key);
+    const b = this.box;
+    if (!b) this.box = { x0: pos.x, x1: pos.x, z0: pos.z, z1: pos.z };
+    else {
+      b.x0 = Math.min(b.x0, pos.x); b.x1 = Math.max(b.x1, pos.x);
+      b.z0 = Math.min(b.z0, pos.z); b.z1 = Math.max(b.z1, pos.z);
+    }
+    if (Number.isFinite(h) && h < this.best - 0.99) {
+      this.best = h;
+      this.lastNet = now;
+      this.lastProgress = now;
+      this.moved = 0;
+      this.box = { x0: pos.x, x1: pos.x, z0: pos.z, z1: pos.z };
+      return null;
+    }
+    if (!Number.isFinite(h) && this.best === Infinity) this.lastNet = now; // goal without a heuristic: rule 2 off
+    if (fresh || working) {
+      this.lastProgress = now;
+      if (fresh) this.moved = 0;
+    }
+    const span = Math.max(this.box.x1 - this.box.x0, this.box.z1 - this.box.z0);
+    if (now - this.lastNet > this.longMs && span <= this.boxSpan) return { kind: 'oscillating', moved: Math.round(this.moved) };
+    if (now - this.lastProgress > this.stuckMs) return { kind: this.moved > 3 ? 'oscillating' : 'stuck', moved: Math.round(this.moved) };
+    return null;
+  }
+}
+
+function goalHeuristic(goal, p) {
+  if (!goal || goal.dynamic || typeof goal.heuristic !== 'function') return NaN;
+  try {
+    const h = goal.heuristic({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) });
+    return Number.isFinite(h) ? h : NaN;
+  } catch { return NaN; }
+}
+
+/**
  * Walk to a pathfinder goal with a stuck watchdog. Resolves when the goal is reached.
- * Throws SkillError on: abort, no path, overall timeout, stuck (after one unstick attempt).
+ * Throws SkillError on: abort, no path, overall timeout, stuck or oscillating (after one unstick attempt).
  * opts: { timeoutMs=120000, label, dig=true, noUnstick=false }
  */
 export async function moveTo(ctx, goal, opts = {}) {
@@ -615,8 +766,9 @@ export async function moveTo(ctx, goal, opts = {}) {
 
   let unstuckTried = !!opts.noUnstick;
   const start = Date.now();
-  let lastPos = bot.entity.position.clone();
-  let lastProgress = Date.now();
+  const tracker = new ProgressTracker({ stuckMs, longMs: opts.longStuckMs });
+  tracker.update(bot.entity.position, goalHeuristic(goal, bot.entity.position), false);
+  let stuckInfo = null;
 
   const attempt = () => new Promise((resolve, reject) => {
     let done = false;
@@ -629,8 +781,10 @@ export async function moveTo(ctx, goal, opts = {}) {
       bot.removeListener('path_stop', onStop);
       ctx.signal?.removeEventListener('abort', onAbort);
       if (err) {
-        haltPathfinder(bot);
-        bot.clearControlStates();
+        // Only stop the pathfinder if it is still on our goal: an aborted background move (e.g. a reflex retreat
+        // that gave way to a new action) must not cancel the goal the new action has just set.
+        const cur = bot.pathfinder?.goal;
+        if (!cur || cur === goal) { haltPathfinder(bot); bot.clearControlStates(); }
         reject(err);
       } else resolve();
     };
@@ -658,12 +812,12 @@ export async function moveTo(ctx, goal, opts = {}) {
         return finish(e);
       }
       const p = bot.entity.position;
-      if (p.distanceTo(lastPos) > 0.6 || bot.pathfinder.isMining?.() || bot.pathfinder.isBuilding?.()) {
-        lastPos = p.clone();
-        lastProgress = now;
-        return;
+      const working = !!(bot.pathfinder.isMining?.() || bot.pathfinder.isBuilding?.());
+      const verdict = tracker.update(p, goalHeuristic(goal, p), working, now);
+      if (verdict) {
+        stuckInfo = verdict;
+        finish(new SkillError('__stuck__'));
       }
-      if (now - lastProgress > stuckMs) finish(new SkillError('__stuck__'));
     }, 400);
     if (goal.isEnd?.(bot.entity.position.floored())) return finish();
     bot.pathfinder.setGoal(goal);
@@ -675,15 +829,26 @@ export async function moveTo(ctx, goal, opts = {}) {
       return;
     } catch (err) {
       if (err.message !== '__stuck__') throw err;
+      const osc = stuckInfo?.kind === 'oscillating';
+      ctx.log?.(`moveTo ${label}: ${osc ? `oscillating (moved ${stuckInfo.moved} blocks without getting closer)` : 'stuck'}`);
       if (unstuckTried) {
-        const e = new SkillError(`Got stuck near ${fmtPos(bot.entity.position)} while moving to ${label} (no progress for ${Math.round(stuckMs / 1000)}s, unstick failed). Try a different route, dig through, or build/tower.${doorHint(bot, goal)}`);
+        const e = osc
+          ? new SkillError(`Going back and forth near ${fmtPos(bot.entity.position)} without getting closer to ${label} (moved ${stuckInfo.moved} blocks with no net progress; something - maybe another player/bot, water or a ledge - keeps blocking the way). Pick another spot or route, wait a moment, or come_up_to_surface.${doorHint(bot, goal)}`)
+          : new SkillError(`Got stuck near ${fmtPos(bot.entity.position)} while moving to ${label} (no progress for ${Math.round(stuckMs / 1000)}s, unstick failed). Try a different route, dig through, or build/tower.${doorHint(bot, goal)}`);
         e.code = 'stuck';
+        e.oscillating = osc;
         throw e;
       }
       unstuckTried = true;
-      try { await unstick(ctx); } catch (e) { if (e.message === 'Aborted') throw e; }
-      lastPos = bot.entity.position.clone();
-      lastProgress = Date.now();
+      if (osc) {
+        // Shuttling, not blocked: digging/towering won't help. Stand still for a random moment so that two bots
+        // making room for each other stop doing it in lockstep, then re-plan.
+        stopEverything(ctx);
+        await sleep(ctx, 1000 + Math.floor(Math.random() * 2500));
+      } else {
+        try { await unstick(ctx); } catch (e) { if (e.message === 'Aborted') throw e; }
+      }
+      tracker.reset();
       checkAbort(ctx);
       bot.pathfinder.setMovements(getMovements(ctx, { dig: opts.dig !== false }));
     }
@@ -850,10 +1015,15 @@ export async function collectDrops(ctx, pos, { radius = 6, maxMs = 6000, filter 
   const end = Date.now() + Math.min(maxMs, Math.max(2500, timeLeft(ctx) - 500)); // the Agent deadline already leaves ~10s of slack
   let guard = 0;
   const skipped = new Set();
+  const start = Date.now();
   while (Date.now() < end && guard++ < 12) {
     checkAbort(ctx);
     const drops = listDrops(bot, pos, radius).filter((d) => !skipped.has(d.e.id) && (!filter || filter(d)));
-    if (!drops.length) break;
+    if (!drops.length) {
+      // the drop entity can arrive a few ticks after the dig finishes: give it a moment before giving up
+      if (Date.now() < start + 800 && !skipped.size) { guard--; await sleep(ctx, 100); continue; }
+      break;
+    }
     const d = drops[0];
     if (d.d > 1.0) {
       try {
@@ -929,6 +1099,27 @@ function scanCore(bot, idSet, { point, maxDistance }, onHit) {
     }
   }
   return p;
+}
+
+/**
+ * Block ids of every cell in the box [x0..x1]x[y0..y1]x[z0..z1] straight from the chunk sections (no Block objects):
+ * returns get(x, y, z) -> block id, or -1 when the chunk is not loaded / outside the world. Uniform sections cost nothing.
+ */
+export function readBox(bot, x0, y0, z0, x1, y1, z1) {
+  const map = stateMap(bot.registry);
+  const minY = bot.game?.minY ?? -64;
+  const maxY = minY + (bot.game?.height ?? 384) - 1;
+  const cols = new Map();
+  for (let cx = x0 >> 4; cx <= x1 >> 4; cx++) for (let cz = z0 >> 4; cz <= z1 >> 4; cz++) cols.set(`${cx},${cz}`, bot.world.getColumn(cx, cz));
+  return (x, y, z) => {
+    if (y < minY || y > maxY) return -1;
+    const col = cols.get(`${x >> 4},${z >> 4}`) ?? bot.world.getColumn(x >> 4, z >> 4);
+    if (!col) return -1;
+    const sec = col.sections[(y - minY) >> 4];
+    if (!sec?.data) return map[0] ?? -1; // empty section = air
+    if (sec.data.value !== undefined && !sec.data.palette) return map[sec.data.value];
+    return map[sec.data.get((((y - minY) & 15) << 8) | ((z & 15) << 4) | (x & 15))];
+  };
 }
 
 /**
