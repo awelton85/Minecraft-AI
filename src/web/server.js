@@ -150,7 +150,7 @@ function checkRanges(patch, current) {
   const rules = [
     ['server.port', 1, 65535, true], ['web.port', 1, 65535, true],
     ['agent.idleThinkSeconds', 5], ['agent.maxStepsPerTurn', 1, 50], ['agent.actionTimeoutSeconds', 10],
-    ['agent.historyCompactAt', 10], ['agent.stuckSeconds', 3], ['agent.chatMaxLength', 20, 256],
+    ['agent.historyCompactAt', 10], ['agent.stuckSeconds', 3], ['agent.chatMaxLength', 20, 256], ['agent.baseProtectRadius', 0, 64],
     ['reconnect.initialDelaySeconds', 1], ['reconnect.maxDelaySeconds', 1],
     ['llm.anthropic.maxTokens', 256], ['llm.lmstudio.maxTokens', 256], ['llm.lmstudio.contextTokens', 12288],
     ['llm.lmstudio.temperature', 0, 2], ['llm.claudeCode.timeoutSeconds', 10, 1800],
