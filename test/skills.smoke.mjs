@@ -471,6 +471,10 @@ tests.stuck = async () => {
   r = await run(ctx, 'go_to', { x: f.x, y: f.y, z: f.z + 8, range: 1 });
   dt = Date.now() - t0;
   check('go_to from sealed bedrock cell fails/escapes in bounded time', dt < 90000, `${dt}ms ${r.out ?? r.err?.message}`);
+  // move the bot off the cell before removing it: removing its floor dropped it to its death, which lost the next
+  // test's items and hung it
+  await mc(`tp ${B} ${ARENA.x} ${ARENA.y} ${ARENA.z}`);
+  await sleep(500);
   await mc(`fill ${W.x - 1} ${W.y - 1} ${W.z - 1} ${W.x + 1} ${W.y + 5} ${W.z + 1} air`);
   await mc(`fill ${T.x - 1} ${T.y - 1} ${T.z - 1} ${T.x + 1} ${T.y + 1} ${T.z + 1} air`);
 };
@@ -485,7 +489,7 @@ tests.windows = async () => {
   await arena([`give ${B} chest 1`, `give ${B} oak_planks 8`]);
   const f = here();
   let r = await run(ctx, 'place_block', { block: 'chest', x: f.x + 2, y: f.y, z: f.z });
-  const opened = new Promise((res) => bot.once('windowOpen', res));
+  const opened = new Promise((res, rej) => { bot.once('windowOpen', res); setTimeout(() => rej(new Error('chest window never opened (no chest placed?)')), 15000); });
   const p = run(ctx, 'chest_list');
   await opened;
   await sleep(50);

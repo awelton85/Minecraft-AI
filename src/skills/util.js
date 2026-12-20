@@ -1015,10 +1015,15 @@ export async function collectDrops(ctx, pos, { radius = 6, maxMs = 6000, filter 
   const end = Date.now() + Math.min(maxMs, Math.max(2500, timeLeft(ctx) - 500)); // the Agent deadline already leaves ~10s of slack
   let guard = 0;
   const skipped = new Set();
+  const start = Date.now();
   while (Date.now() < end && guard++ < 12) {
     checkAbort(ctx);
     const drops = listDrops(bot, pos, radius).filter((d) => !skipped.has(d.e.id) && (!filter || filter(d)));
-    if (!drops.length) break;
+    if (!drops.length) {
+      // the drop entity can arrive a few ticks after the dig finishes: give it a moment before giving up
+      if (Date.now() < start + 800 && !skipped.size) { guard--; await sleep(ctx, 100); continue; }
+      break;
+    }
     const d = drops[0];
     if (d.d > 1.0) {
       try {
