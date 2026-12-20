@@ -22,6 +22,8 @@ src/
   web/server.js         express + ws dashboard (settings, chat, voice, memory, logs)
   web/public/*          dashboard front-end (vanilla JS, no build)
 scripts/setup-server.mjs  downloads + configures a Paper server compatible with Mineflayer
+patches/                  patch-package fixes to mineflayer, pathfinder, collectblock, pvp, prismarine-physics
+                          (applied by `npm install`; see patches/README.md)
 ```
 
 ## Skill contract (`src/skills/`)
