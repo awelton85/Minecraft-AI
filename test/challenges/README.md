@@ -164,3 +164,11 @@ next. Dropped items in the box are removed. Animals are not reset, and the bot c
   Agent, metrics)
 - `compare.mjs`: delta table between two result files
 - `results/baseline.json`: the baseline on the code before the mineflayer upgrade (see its `commit` and `versions`)
+
+## Recorded results
+
+- `results/baseline.json`: first baseline (main at 6ba117d, mineflayer 4.39.0).
+- `results/ab-before.json` / `results/ab-after.json`: the back-to-back comparison for the mineflayer 4.39.1 +
+  patches + new tools release, each on a fresh copy of the same world. `ab-after` lost the last two
+  `natural_wood` attempts to a container restart.
+  `node test/challenges/compare.mjs test/challenges/results/ab-before.json test/challenges/results/ab-after.json`

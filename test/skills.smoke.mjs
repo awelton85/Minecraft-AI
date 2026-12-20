@@ -413,7 +413,8 @@ tests.wallstep = async () => {
   // then stalled forever. moveTo()/getMovements() apply util.applyPhysicsFix(); we reset it first to prove that.
   const { moveTo, goals } = await import('../src/skills/util.js');
   const X = 300, Y = 200, Z = 300;
-  await setup([`tp ${B} ${X} ${Y + 4} ${Z}`]);
+  // build first (forceloaded), then teleport: teleporting into the empty sky at y=200 killed the bot by a fall
+  await setup([`forceload add ${X - 3} ${Z - 3} ${X + 3} ${Z + 3}`]);
   await sleep(1500);
   await mc(`fill ${X - 3} ${Y - 1} ${Z - 3} ${X + 3} ${Y + 6} ${Z + 3} stone`);
   await mc(`fill ${X} ${Y} ${Z} ${X} ${Y + 5} ${Z} air`);          // 1x1 shaft
@@ -882,6 +883,7 @@ tests.targets = async () => {
   r = await run(ctx, 'sleep', { x: f.x - 14, y: f.y, z: f.z - 14 });
   check('sleep in the bed at x,y,z', r.ok && bot.entity.position.distanceTo(f.offset(-14, 0, -14)) < 4, r.out ?? r.err?.message);
   await mc('time set night');
+  await sleep(500); // let the time update reach the bot
   r = await run(ctx, 'sleep', { x: f.x + 7, y: f.y, z: f.z + 7 });
   check('sleep at x,y,z without a bed explains', !r.ok && /no bed at/i.test(r.err.message), r.err?.message);
   await mc('time set day');
@@ -916,10 +918,15 @@ tests.retreat = async () => {
   await arena([`give ${B} wooden_sword 1`, `effect give ${B} saturation 5 10 true`]);
   await mc(`effect give ${B} instant_health 1 5 true`);
   await sleep(1000);
-  await mc('difficulty normal');
+  // hard + 6 husks: with only 4 on normal the bot sometimes kills its target before its health drops to the retreat line
+  await mc('difficulty hard');
   const f = here();
-  for (const [dx, dz] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) await mc(`summon husk ${f.x + dx} ${f.y} ${f.z + dz}`);
-  await sleep(400); // (the husks start hitting right away: start the fight at full health)
+  for (const [dx, dz] of [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, -2]]) await mc(`summon husk ${f.x + dx} ${f.y} ${f.z + dz}`);
+  await sleep(400);
+  // start just above the retreat line (12 HP): any hit then has to trigger it (at full health the bot sometimes
+  // simply kills its target first, which proves nothing)
+  await mc(`damage ${B} 6 minecraft:generic`);
+  await sleep(300);
   const hpStart = bot.health;
   let r = await run(ctx, 'attack', { target: 'husk', timeoutSeconds: 30 });
   check('attack retreats (retreat rule) when outnumbered and losing health', !r.ok && /Stopped fighting husk: (outnumbered by \d+ hostiles|health is low)/.test(r.err.message) && bot.health > 6, `${r.err?.message ?? r.out} hp=${bot.health} (at start ${hpStart})`);
