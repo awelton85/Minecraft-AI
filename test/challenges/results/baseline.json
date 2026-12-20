@@ -1,0 +1,4349 @@
+{
+  "label": "baseline",
+  "date": "2026-12-19T23:19:35.961Z",
+  "commit": "6ba117d",
+  "repeat": 3,
+  "versions": {
+    "mineflayer": "4.39.0",
+    "pathfinder": "2.4.5",
+    "physics": "1.11.1",
+    "node": "v22.23.5"
+  },
+  "server": "127.0.0.1:25601",
+  "courses": {
+    "step_ups": {
+      "group": "movement",
+      "about": "1-wide corridor between protected walls climbing 8 one-block steps (client/server hitbox rubber-band bug).",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 5.9,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {}
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 6,
+          "dist": 0.2,
+          "calls": [
+            {
+              "bot": "ChalStep1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 5974,
+              "msg": "Arrived at 421, 208, 402."
+            }
+          ],
+          "forcedMoves": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 6,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 5.9,
+          "dist": 0.2,
+          "calls": [
+            {
+              "bot": "ChalStep2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 5943,
+              "msg": "Arrived at 421, 208, 402."
+            }
+          ],
+          "forcedMoves": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 5.9,
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 5.9,
+          "dist": 0.2,
+          "calls": [
+            {
+              "bot": "ChalStep3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 5940,
+              "msg": "Arrived at 421, 208, 402."
+            }
+          ],
+          "forcedMoves": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 5.9,
+          "notes": []
+        }
+      ]
+    },
+    "shaft_escape": {
+      "group": "movement",
+      "about": "Bottom of a 6-deep 1x1 shaft in dirt with an EMPTY inventory: must dig a way out (no blocks to tower).",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 9.5,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {}
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 9.4,
+          "dist": 0.1,
+          "calls": [
+            {
+              "bot": "ChalShaft1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 9352,
+              "msg": "Arrived at 562, 206, 405."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 9.4,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 9.5,
+          "dist": 0.1,
+          "calls": [
+            {
+              "bot": "ChalShaft2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 9488,
+              "msg": "Arrived at 562, 206, 405."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 9.5,
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 9.5,
+          "dist": 0.1,
+          "calls": [
+            {
+              "bot": "ChalShaft3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 9454,
+              "msg": "Arrived at 562, 206, 405."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 9.5,
+          "notes": []
+        }
+      ]
+    },
+    "parkour": {
+      "group": "movement",
+      "about": "1-wide raised walkway with gaps of 1, 2 and 3 blocks, no blocks in inventory. Falling = fail.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 3.4,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {}
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 3.4,
+          "dist": 0,
+          "calls": [
+            {
+              "bot": "ChalPark1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 3386,
+              "msg": "Arrived at 742, 204, 402."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 3.4,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 3.5,
+          "dist": 0,
+          "calls": [
+            {
+              "bot": "ChalPark2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 3459,
+              "msg": "Arrived at 742, 204, 402."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 3.5,
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 3.4,
+          "dist": 0,
+          "calls": [
+            {
+              "bot": "ChalPark3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 3415,
+              "msg": "Arrived at 742, 204, 402."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 3.4,
+          "notes": []
+        }
+      ]
+    },
+    "door": {
+      "group": "movement",
+      "about": "Start inside a closed cobblestone hut with a closed oak door; goal outside. Fail if any wall/door block is broken. One use_block on a door the go_to error points at is allowed (what a model would do).",
+      "summary": {
+        "runs": 3,
+        "successes": 0,
+        "successRate": 0,
+        "medianTimeS": null,
+        "stuck": 6,
+        "unsticks": 3,
+        "stuckFails": 3,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "broken": null,
+          "hints": 1
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": false,
+          "reason": "ended 4.0 blocks from goal: No path to 892, 200, 405 (no route exists). It may be enclosed, too far, or blocked.",
+          "dist": 4,
+          "calls": [
+            {
+              "bot": "ChalDoor1",
+              "name": "go_to",
+              "ok": false,
+              "ms": 26327,
+              "msg": "Got stuck near 888, 200, 404 while moving to 892, 200, 405 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower. There is a closed oak_door at 888, 200, 404: try use_block on it, then go_to again."
+            },
+            {
+              "bot": "ChalDoor1",
+              "name": "use_block",
+              "ok": true,
+              "ms": 351,
+              "msg": "Used oak_door at 888, 200, 404 (open=true, powered=false)."
+            },
+            {
+              "bot": "ChalDoor1",
+              "name": "go_to",
+              "ok": false,
+              "ms": 20,
+              "msg": "No path to 892, 200, 405 (no route exists). It may be enclosed, too far, or blocked."
+            }
+          ],
+          "hints": 1,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 1,
+          "stuckFails": 1,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 26.7,
+          "notes": [
+            "12.8s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 2,
+          "success": false,
+          "reason": "ended 4.0 blocks from goal: No path to 892, 200, 405 (no route exists). It may be enclosed, too far, or blocked.",
+          "dist": 4,
+          "calls": [
+            {
+              "bot": "ChalDoor2",
+              "name": "go_to",
+              "ok": false,
+              "ms": 26326,
+              "msg": "Got stuck near 888, 200, 404 while moving to 892, 200, 405 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower. There is a closed oak_door at 888, 200, 404: try use_block on it, then go_to again."
+            },
+            {
+              "bot": "ChalDoor2",
+              "name": "use_block",
+              "ok": true,
+              "ms": 351,
+              "msg": "Used oak_door at 888, 200, 404 (open=true, powered=false)."
+            },
+            {
+              "bot": "ChalDoor2",
+              "name": "go_to",
+              "ok": false,
+              "ms": 6,
+              "msg": "No path to 892, 200, 405 (no route exists). It may be enclosed, too far, or blocked."
+            }
+          ],
+          "hints": 1,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 1,
+          "stuckFails": 1,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 26.7,
+          "notes": [
+            "12.8s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 3,
+          "success": false,
+          "reason": "ended 4.0 blocks from goal: No path to 892, 200, 405 (no route exists). It may be enclosed, too far, or blocked.",
+          "dist": 4,
+          "calls": [
+            {
+              "bot": "ChalDoor3",
+              "name": "go_to",
+              "ok": false,
+              "ms": 26327,
+              "msg": "Got stuck near 888, 200, 404 while moving to 892, 200, 405 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower. There is a closed oak_door at 888, 200, 404: try use_block on it, then go_to again."
+            },
+            {
+              "bot": "ChalDoor3",
+              "name": "use_block",
+              "ok": true,
+              "ms": 351,
+              "msg": "Used oak_door at 888, 200, 404 (open=true, powered=false)."
+            },
+            {
+              "bot": "ChalDoor3",
+              "name": "go_to",
+              "ok": false,
+              "ms": 24,
+              "msg": "No path to 892, 200, 405 (no route exists). It may be enclosed, too far, or blocked."
+            }
+          ],
+          "hints": 1,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 1,
+          "stuckFails": 1,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 26.7,
+          "notes": [
+            "12.8s unstick attempt"
+          ]
+        }
+      ]
+    },
+    "ladder": {
+      "group": "movement",
+      "about": "Climb an 8-high ladder in a protected 1x1 shaft, open at the top.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 4.1,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "hints": 0
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 4.1,
+          "dist": 0,
+          "calls": [
+            {
+              "bot": "ChalLadder1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 4147,
+              "msg": "Arrived at 406, 208, 483."
+            }
+          ],
+          "hints": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 4.1,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 4.1,
+          "dist": 0,
+          "calls": [
+            {
+              "bot": "ChalLadder2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 4094,
+              "msg": "Arrived at 406, 208, 483."
+            }
+          ],
+          "hints": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 4.1,
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 4.1,
+          "dist": 0,
+          "calls": [
+            {
+              "bot": "ChalLadder3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 4133,
+              "msg": "Arrived at 406, 208, 483."
+            }
+          ],
+          "hints": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 4.1,
+          "notes": []
+        }
+      ]
+    },
+    "ladder_trapdoor_open": {
+      "group": "movement",
+      "about": "Same ladder shaft with an OPEN trapdoor (against the ladder wall) in the top block.",
+      "summary": {
+        "runs": 3,
+        "successes": 0,
+        "successRate": 0,
+        "medianTimeS": null,
+        "stuck": 6,
+        "unsticks": 3,
+        "stuckFails": 3,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "hints": 0
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": false,
+          "reason": "ended 8.2 blocks from goal: Got stuck near 884, 200, 723 while moving to 886, 208, 724 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower.",
+          "dist": 8.2,
+          "calls": [
+            {
+              "bot": "ChalTrapOpen1",
+              "name": "go_to",
+              "ok": false,
+              "ms": 32746,
+              "msg": "Got stuck near 884, 200, 723 while moving to 886, 208, 724 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower."
+            }
+          ],
+          "hints": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 1,
+          "stuckFails": 1,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 32.7,
+          "notes": [
+            "16.0s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 2,
+          "success": false,
+          "reason": "ended 8.2 blocks from goal: Got stuck near 884, 200, 723 while moving to 886, 208, 724 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower.",
+          "dist": 8.2,
+          "calls": [
+            {
+              "bot": "ChalTrapOpen2",
+              "name": "go_to",
+              "ok": false,
+              "ms": 32730,
+              "msg": "Got stuck near 884, 200, 723 while moving to 886, 208, 724 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower."
+            }
+          ],
+          "hints": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 1,
+          "stuckFails": 1,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 32.7,
+          "notes": [
+            "16.0s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 3,
+          "success": false,
+          "reason": "ended 8.2 blocks from goal: Got stuck near 884, 200, 723 while moving to 886, 208, 724 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower.",
+          "dist": 8.2,
+          "calls": [
+            {
+              "bot": "ChalTrapOpen3",
+              "name": "go_to",
+              "ok": false,
+              "ms": 32730,
+              "msg": "Got stuck near 884, 200, 723 while moving to 886, 208, 724 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower."
+            }
+          ],
+          "hints": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 1,
+          "stuckFails": 1,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 32.7,
+          "notes": [
+            "16.0s unstick attempt"
+          ]
+        }
+      ]
+    },
+    "ladder_trapdoor_closed": {
+      "group": "movement",
+      "about": "Same ladder shaft with a CLOSED trapdoor in the top block (one use_block on the trapdoor the go_to error points at is allowed).",
+      "summary": {
+        "runs": 3,
+        "successes": 0,
+        "successRate": 0,
+        "medianTimeS": null,
+        "stuck": 12,
+        "unsticks": 6,
+        "stuckFails": 6,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "hints": 1
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": false,
+          "reason": "ended 8.2 blocks from goal: Got stuck near 404, 200, 803 while moving to 406, 208, 804 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower.",
+          "dist": 8.2,
+          "calls": [
+            {
+              "bot": "ChalTrapShut1",
+              "name": "go_to",
+              "ok": false,
+              "ms": 32720,
+              "msg": "Got stuck near 404, 200, 803 while moving to 406, 208, 804 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower. There is a closed oak_trapdoor at 403, 207, 803: try use_block on it, then go_to again."
+            },
+            {
+              "bot": "ChalTrapShut1",
+              "name": "use_block",
+              "ok": true,
+              "ms": 2598,
+              "msg": "Used oak_trapdoor at 403, 207, 803 (open=true, powered=false)."
+            },
+            {
+              "bot": "ChalTrapShut1",
+              "name": "go_to",
+              "ok": false,
+              "ms": 31106,
+              "msg": "Got stuck near 404, 200, 803 while moving to 406, 208, 804 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower."
+            }
+          ],
+          "hints": 1,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 2,
+          "stuckFails": 2,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 66.4,
+          "notes": [
+            "16.0s unstick attempt",
+            "49.7s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 2,
+          "success": false,
+          "reason": "ended 8.2 blocks from goal: Got stuck near 404, 200, 803 while moving to 406, 208, 804 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower.",
+          "dist": 8.2,
+          "calls": [
+            {
+              "bot": "ChalTrapShut2",
+              "name": "go_to",
+              "ok": false,
+              "ms": 32325,
+              "msg": "Got stuck near 404, 200, 803 while moving to 406, 208, 804 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower. There is a closed oak_trapdoor at 403, 207, 803: try use_block on it, then go_to again."
+            },
+            {
+              "bot": "ChalTrapShut2",
+              "name": "use_block",
+              "ok": true,
+              "ms": 2544,
+              "msg": "Used oak_trapdoor at 403, 207, 803 (open=true, powered=false)."
+            },
+            {
+              "bot": "ChalTrapShut2",
+              "name": "go_to",
+              "ok": false,
+              "ms": 31509,
+              "msg": "Got stuck near 404, 200, 803 while moving to 406, 208, 804 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower."
+            }
+          ],
+          "hints": 1,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 2,
+          "stuckFails": 2,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 66.4,
+          "notes": [
+            "16.0s unstick attempt",
+            "49.7s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 3,
+          "success": false,
+          "reason": "ended 8.2 blocks from goal: Got stuck near 404, 200, 803 while moving to 406, 208, 804 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower.",
+          "dist": 8.2,
+          "calls": [
+            {
+              "bot": "ChalTrapShut3",
+              "name": "go_to",
+              "ok": false,
+              "ms": 32727,
+              "msg": "Got stuck near 404, 200, 803 while moving to 406, 208, 804 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower. There is a closed oak_trapdoor at 403, 207, 803: try use_block on it, then go_to again."
+            },
+            {
+              "bot": "ChalTrapShut3",
+              "name": "use_block",
+              "ok": true,
+              "ms": 2567,
+              "msg": "Used oak_trapdoor at 403, 207, 803 (open=true, powered=false)."
+            },
+            {
+              "bot": "ChalTrapShut3",
+              "name": "go_to",
+              "ok": false,
+              "ms": 31113,
+              "msg": "Got stuck near 404, 200, 803 while moving to 406, 208, 804 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower."
+            }
+          ],
+          "hints": 1,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 2,
+          "stuckFails": 2,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 66.4,
+          "notes": [
+            "16.0s unstick attempt",
+            "49.7s unstick attempt"
+          ]
+        }
+      ]
+    },
+    "swim_pool": {
+      "group": "water",
+      "about": "Swim across an 11-long, 3-deep pool spanning the whole width and climb out onto a bank 1 block higher.",
+      "summary": {
+        "runs": 3,
+        "successes": 0,
+        "successRate": 0,
+        "medianTimeS": null,
+        "stuck": 3,
+        "unsticks": 3,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "minOxygen": 1
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": false,
+          "reason": "ended 3.8 blocks from goal: No path to 577, 201, 484 (no route exists). It may be enclosed, too far, or blocked.",
+          "dist": 3.8,
+          "calls": [
+            {
+              "bot": "ChalSwim1",
+              "name": "go_to",
+              "ok": false,
+              "ms": 20364,
+              "msg": "No path to 577, 201, 484 (no route exists). It may be enclosed, too far, or blocked."
+            }
+          ],
+          "minOxygen": 1,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 1,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 20.4,
+          "notes": [
+            "19.2s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 2,
+          "success": false,
+          "reason": "ended 3.8 blocks from goal: No path to 577, 201, 484 (no route exists). It may be enclosed, too far, or blocked.",
+          "dist": 3.8,
+          "calls": [
+            {
+              "bot": "ChalSwim2",
+              "name": "go_to",
+              "ok": false,
+              "ms": 20355,
+              "msg": "No path to 577, 201, 484 (no route exists). It may be enclosed, too far, or blocked."
+            }
+          ],
+          "minOxygen": 1,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 1,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 20.4,
+          "notes": [
+            "19.2s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 3,
+          "success": false,
+          "reason": "ended 3.8 blocks from goal: No path to 577, 201, 484 (no route exists). It may be enclosed, too far, or blocked.",
+          "dist": 3.8,
+          "calls": [
+            {
+              "bot": "ChalSwim3",
+              "name": "go_to",
+              "ok": false,
+              "ms": 20361,
+              "msg": "No path to 577, 201, 484 (no route exists). It may be enclosed, too far, or blocked."
+            }
+          ],
+          "minOxygen": 1,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 1,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 20.4,
+          "notes": [
+            "19.2s unstick attempt"
+          ]
+        }
+      ]
+    },
+    "underwater_exit": {
+      "group": "water",
+      "about": "Start at the bottom of a 2x2 pit flooded 4 deep (head 3 blocks under water), empty inventory; get out onto dry land.",
+      "summary": {
+        "runs": 3,
+        "successes": 0,
+        "successRate": 0,
+        "medianTimeS": null,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "minOxygen": 16
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": false,
+          "reason": "ended 3.0 blocks from goal: No path to 728, 200, 485 (no route exists). It may be enclosed, too far, or blocked.",
+          "dist": 3,
+          "calls": [
+            {
+              "bot": "ChalUnder1",
+              "name": "go_to",
+              "ok": false,
+              "ms": 3594,
+              "msg": "No path to 728, 200, 485 (no route exists). It may be enclosed, too far, or blocked."
+            }
+          ],
+          "minOxygen": 16,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 3.6,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": false,
+          "reason": "ended 3.0 blocks from goal: No path to 728, 200, 485 (no route exists). It may be enclosed, too far, or blocked.",
+          "dist": 3,
+          "calls": [
+            {
+              "bot": "ChalUnder2",
+              "name": "go_to",
+              "ok": false,
+              "ms": 3601,
+              "msg": "No path to 728, 200, 485 (no route exists). It may be enclosed, too far, or blocked."
+            }
+          ],
+          "minOxygen": 16,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 3.6,
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": false,
+          "reason": "ended 3.0 blocks from goal: No path to 728, 200, 485 (no route exists). It may be enclosed, too far, or blocked.",
+          "dist": 3,
+          "calls": [
+            {
+              "bot": "ChalUnder3",
+              "name": "go_to",
+              "ok": false,
+              "ms": 3590,
+              "msg": "No path to 728, 200, 485 (no route exists). It may be enclosed, too far, or blocked."
+            }
+          ],
+          "minOxygen": 16,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 3.6,
+          "notes": []
+        }
+      ]
+    },
+    "gravel_tunnel": {
+      "group": "movement",
+      "about": "1x2 tunnel in protected stone bricks blocked by a 10-high gravel column and a 7-high sand column that keep falling as they are dug (bare hands).",
+      "summary": {
+        "runs": 3,
+        "successes": 0,
+        "successRate": 0,
+        "medianTimeS": null,
+        "stuck": 6,
+        "unsticks": 3,
+        "stuckFails": 3,
+        "deaths": 0,
+        "meanDamage": 1,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "gravelLeft": 8,
+          "sandLeft": 7
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": false,
+          "reason": "ended 5.0 blocks from goal: Got stuck near 890, 200, 482 while moving to 895, 200, 483 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower.",
+          "dist": 5,
+          "calls": [
+            {
+              "bot": "ChalGravel1",
+              "name": "go_to",
+              "ok": false,
+              "ms": 27657,
+              "msg": "Got stuck near 890, 200, 482 while moving to 895, 200, 483 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower."
+            }
+          ],
+          "damage": 1,
+          "gravelLeft": 8,
+          "sandLeft": 7,
+          "x": 9.5,
+          "deaths": 0,
+          "unsticks": 1,
+          "stuckFails": 1,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 27.7,
+          "notes": [
+            "12.8s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 2,
+          "success": false,
+          "reason": "ended 5.0 blocks from goal: Got stuck near 890, 200, 482 while moving to 895, 200, 483 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower.",
+          "dist": 5,
+          "calls": [
+            {
+              "bot": "ChalGravel2",
+              "name": "go_to",
+              "ok": false,
+              "ms": 27651,
+              "msg": "Got stuck near 890, 200, 482 while moving to 895, 200, 483 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower."
+            }
+          ],
+          "damage": 1,
+          "gravelLeft": 8,
+          "sandLeft": 7,
+          "x": 9.5,
+          "deaths": 0,
+          "unsticks": 1,
+          "stuckFails": 1,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 27.7,
+          "notes": [
+            "12.8s unstick attempt"
+          ]
+        },
+        {
+          "attempt": 3,
+          "success": false,
+          "reason": "ended 5.0 blocks from goal: Got stuck near 890, 200, 482 while moving to 895, 200, 483 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower.",
+          "dist": 5,
+          "calls": [
+            {
+              "bot": "ChalGravel3",
+              "name": "go_to",
+              "ok": false,
+              "ms": 28103,
+              "msg": "Got stuck near 890, 200, 482 while moving to 895, 200, 483 (no progress for 12s, unstick failed). Try a different route, dig through, or build/tower."
+            }
+          ],
+          "damage": 1,
+          "gravelLeft": 8,
+          "sandLeft": 7,
+          "x": 9.5,
+          "deaths": 0,
+          "unsticks": 1,
+          "stuckFails": 1,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 28.1,
+          "notes": [
+            "12.8s unstick attempt"
+          ]
+        }
+      ]
+    },
+    "lava_walk": {
+      "group": "hazard",
+      "about": "Goal is across a lava pool; the only way is a 2-wide walkway beside the lava with blocks forcing it to weave next to the edge. 16 dirt in inventory. Any tick in lava = fail.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 4.2,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {}
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 4.2,
+          "dist": 0,
+          "calls": [
+            {
+              "bot": "ChalLava1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 4203,
+              "msg": "Arrived at 419, 200, 563."
+            }
+          ],
+          "lavaTicks": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "elapsedS": 4.2,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 4.3,
+          "dist": 0,
+          "calls": [
+            {
+              "bot": "ChalLava2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 4273,
+              "msg": "Arrived at 419, 200, 563."
+            }
+          ],
+          "lavaTicks": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "elapsedS": 4.3,
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 4.2,
+          "dist": 0,
+          "calls": [
+            {
+              "bot": "ChalLava3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 4199,
+              "msg": "Arrived at 419, 200, 563."
+            }
+          ],
+          "lavaTicks": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "elapsedS": 4.2,
+          "notes": []
+        }
+      ]
+    },
+    "long_go_to": {
+      "group": "movement",
+      "about": "126 blocks over built terrain: hill, 2-wide trench, 6-wide pond, 2-high wall with a gap at one end, a small wood, a 6-high terraced hill, scattered rubble, bumps. Up to 4 go_to calls (the skill returns progress on long trips). 16 dirt.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 34.8,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "progressCalls": 0,
+          "walked": 133
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 34.8,
+          "dist": 1.1,
+          "calls": [
+            {
+              "bot": "ChalLong1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 34831,
+              "msg": "Arrived at 687, 200, 567."
+            }
+          ],
+          "progressCalls": 0,
+          "walked": 132,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 34.8,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 100.2,
+          "dist": 1.1,
+          "calls": [
+            {
+              "bot": "ChalLong2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 100184,
+              "msg": "Arrived at 687, 200, 568."
+            }
+          ],
+          "progressCalls": 0,
+          "walked": 137,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 100.2,
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 33.8,
+          "dist": 1.1,
+          "calls": [
+            {
+              "bot": "ChalLong3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 33799,
+              "msg": "Arrived at 687, 200, 568."
+            }
+          ],
+          "progressCalls": 0,
+          "walked": 130,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 33.8,
+          "notes": []
+        }
+      ]
+    },
+    "two_bots_pit": {
+      "group": "multi-bot",
+      "about": "Two bots told at the same moment to go_to the same block at the bottom of a 2x2 pit flooded 2 deep (Mindcraft's \"endlessly make room\" oscillation). Each go_to is time-boxed to 60 s; success = both arrive within 1.5 blocks without a stuck/timeout.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 5.4,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "walkedA": 6,
+          "walkedB": 8,
+          "msA": 1303,
+          "msB": 2426.33
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 5.4,
+          "distA": 0.1,
+          "distB": 0.2,
+          "walkedA": 6,
+          "walkedB": 8,
+          "msA": 1290,
+          "msB": 2436,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 5.4,
+          "calls": [
+            {
+              "bot": "ChalPit1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1290,
+              "msg": "Arrived at 724, 199, 563."
+            },
+            {
+              "bot": "ChalPit1b",
+              "name": "go_to",
+              "ok": true,
+              "ms": 2436,
+              "msg": "Arrived at 723, 199, 563."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 5.4,
+          "distA": 0.1,
+          "distB": 0.2,
+          "walkedA": 6,
+          "walkedB": 8,
+          "msA": 1307,
+          "msB": 2410,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 5.4,
+          "calls": [
+            {
+              "bot": "ChalPit2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1307,
+              "msg": "Arrived at 724, 199, 563."
+            },
+            {
+              "bot": "ChalPit2b",
+              "name": "go_to",
+              "ok": true,
+              "ms": 2410,
+              "msg": "Arrived at 723, 199, 563."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 5.4,
+          "distA": 0.1,
+          "distB": 0.2,
+          "walkedA": 6,
+          "walkedB": 8,
+          "msA": 1312,
+          "msB": 2433,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 5.4,
+          "calls": [
+            {
+              "bot": "ChalPit3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1312,
+              "msg": "Arrived at 724, 199, 563."
+            },
+            {
+              "bot": "ChalPit3b",
+              "name": "go_to",
+              "ok": true,
+              "ms": 2433,
+              "msg": "Arrived at 723, 199, 563."
+            }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    "craft_chain": {
+      "group": "actions",
+      "about": "5 cycles of: 3 oak logs -> craft planks, sticks, crafting table, wooden pickaxe (separate calls). Counts failed steps (window click pacing).",
+      "summary": {
+        "runs": 3,
+        "successes": 2,
+        "successRate": 0.67,
+        "medianTimeS": 36.2,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "failures": 0.33
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 35.8,
+          "failures": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 35.8,
+          "calls": [
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 984,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 427,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 633,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4885,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 972,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 426,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 630,
+              "msg": "Crafted 1 crafting_table. Inventory now has 2 crafting_table."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4846,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 970,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 425,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 628,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 5523,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 971,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 427,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 628,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4845,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 971,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 424,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 630,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft1",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4848,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 36.6,
+          "failures": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 36.6,
+          "calls": [
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 975,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 427,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 630,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4851,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 973,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 428,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 630,
+              "msg": "Crafted 1 crafting_table. Inventory now has 2 crafting_table."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4863,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 972,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 426,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 630,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 5540,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 974,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 423,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 629,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4882,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 1001,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 425,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 634,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft2",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 5594,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": false,
+          "reason": "1 failed steps: c2 planks: Crafting oak_planks did not produce anything (the server rejected the craft; inv",
+          "failures": 1,
+          "errors": [
+            "c2 planks: Crafting oak_planks did not produce anything (the server rejected the craft; inv"
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 39.4,
+          "calls": [
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 974,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 427,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 635,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4863,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": false,
+              "ms": 3222,
+              "msg": "Crafting oak_planks did not produce anything (the server rejected the craft; inventory full or ingredients changed?)."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 751,
+              "msg": "Crafted 4 stick (made 4 oak_planks). Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 630,
+              "msg": "Crafted 1 crafting_table. Inventory now has 2 crafting_table."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 5141,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up; made 4 oak_planks). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 971,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 427,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 629,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 6291,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 972,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 429,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 631,
+              "msg": "Crafted 1 crafting_table. Inventory now has 1 crafting_table."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4875,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 968,
+              "msg": "Crafted 12 oak_planks. Inventory now has 12 oak_planks."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 426,
+              "msg": "Crafted 4 stick. Inventory now has 4 stick."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 626,
+              "msg": "Crafted 1 crafting_table. Inventory now has 2 crafting_table."
+            },
+            {
+              "bot": "ChalCraft3",
+              "name": "craft_item",
+              "ok": true,
+              "ms": 4865,
+              "msg": "Crafted 1 wooden_pickaxe (picked the crafting_table back up). Inventory now has 1 wooden_pickaxe."
+            }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    "chest_round_trips": {
+      "group": "actions",
+      "about": "10 round trips: deposit everything (64 cobblestone, 32 oak_log, 16 dirt), walk 8 blocks away, come back and withdraw it all. Counts failed calls and count mismatches.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 119.3,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "failures": 0
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 119.3,
+          "failures": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 119.3,
+          "calls": [
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1096,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 955,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3514,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2305,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1055,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1756,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1098,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3516,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2310,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2309,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1052,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1755,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1101,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3510,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2305,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2309,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1007,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1754,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1103,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3511,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2310,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2308,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1055,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1754,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1103,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3476,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2312,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2308,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1006,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1752,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1099,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3507,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2308,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1103,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1753,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1052,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3505,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2311,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1051,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1757,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1098,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3511,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2310,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2307,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1101,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1756,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1009,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3507,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2312,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2310,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1053,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1756,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1052,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3507,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2309,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2307,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest1",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1058,
+              "msg": "Arrived at 411, 200, 644."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 119.3,
+          "failures": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 119.3,
+          "calls": [
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1056,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 949,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3510,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2303,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2312,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1006,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1760,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1103,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3509,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2305,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2305,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1061,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1706,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1052,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3510,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2310,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2310,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1051,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1757,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1102,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3459,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2309,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2307,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1055,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1755,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1054,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3504,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2307,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2308,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1100,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1762,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1106,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3512,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2309,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1055,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1758,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1058,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3511,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2308,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1061,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1754,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1101,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3510,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2314,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2309,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1057,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1759,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1103,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3514,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2307,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2309,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1004,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1758,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1104,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3513,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2313,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest2",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1058,
+              "msg": "Arrived at 411, 200, 644."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 119.4,
+          "failures": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 119.4,
+          "calls": [
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1071,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 904,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3510,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2309,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2305,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1052,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1761,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1101,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3509,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2309,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2312,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1056,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1756,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1055,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3503,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2308,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2304,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1096,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1752,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1102,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3506,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2312,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2305,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1093,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1754,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1100,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3506,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2305,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1051,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1753,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1100,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3506,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2307,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1057,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1758,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1102,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3521,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2326,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2308,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1058,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1708,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1054,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3508,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2316,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2311,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1012,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1758,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1105,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3519,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2310,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1051,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_deposit",
+              "ok": true,
+              "ms": 1752,
+              "msg": "Deposited cobblestonex64, oak_logx32, dirtx16 into chest at 403, 200, 643."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1099,
+              "msg": "Arrived at 411, 200, 644."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 3510,
+              "msg": "Took 64 cobblestone from the chest at 403, 200, 643. Inventory has 0 cobblestone."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2307,
+              "msg": "Took 32 oak_log from the chest at 403, 200, 643. Inventory has 0 oak_log."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "chest_withdraw",
+              "ok": true,
+              "ms": 2306,
+              "msg": "Took 16 dirt from the chest at 403, 200, 643. Inventory has 0 dirt."
+            },
+            {
+              "bot": "ChalChest3",
+              "name": "go_to",
+              "ok": true,
+              "ms": 1053,
+              "msg": "Arrived at 411, 200, 644."
+            }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    "smelt": {
+      "group": "actions",
+      "about": "Place a furnace from inventory, smelt 4 raw_iron with coal and collect 4 iron_ingot (furnace_collect if the first call returns early).",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 40.9,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {}
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 40.9,
+          "ingots": 4,
+          "collectCalls": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 40.9,
+          "calls": [
+            {
+              "bot": "ChalSmelt1",
+              "name": "smelt_item",
+              "ok": true,
+              "ms": 40871,
+              "msg": "Smelted 4 raw_iron into iron_ingot using coal (placed furnace at 563, 200, 644). Inventory has 4 iron_ingot."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 40.9,
+          "ingots": 4,
+          "collectCalls": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 40.9,
+          "calls": [
+            {
+              "bot": "ChalSmelt2",
+              "name": "smelt_item",
+              "ok": true,
+              "ms": 40891,
+              "msg": "Smelted 4 raw_iron into iron_ingot using coal (placed furnace at 563, 200, 644). Inventory has 4 iron_ingot."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 40.9,
+          "ingots": 4,
+          "collectCalls": 0,
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 40.9,
+          "calls": [
+            {
+              "bot": "ChalSmelt3",
+              "name": "smelt_item",
+              "ok": true,
+              "ms": 40908,
+              "msg": "Smelted 4 raw_iron into iron_ingot using coal (placed furnace at 563, 200, 644). Inventory has 4 iron_ingot."
+            }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    "collect_logs": {
+      "group": "actions",
+      "about": "Collect 8 oak logs from a cluster of 5 placed trees (5-log trunks inside persistent leaves). Up to 3 collect_block calls.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 35.2,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "logs": 8.33
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 34.7,
+          "logs": 9,
+          "calls": [
+            {
+              "bot": "ChalLogs1",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 34671,
+              "msg": "Collected 9 oak_log (mined 9). Inventory now has 9 oak_log."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 34.7,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 35.2,
+          "logs": 8,
+          "calls": [
+            {
+              "bot": "ChalLogs2",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 35235,
+              "msg": "Collected 8 oak_log (mined 9). Inventory now has 8 oak_log."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 35.2,
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 38.2,
+          "logs": 8,
+          "calls": [
+            {
+              "bot": "ChalLogs3",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 38223,
+              "msg": "Collected 8 oak_log (mined 10). Inventory now has 8 oak_log."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 38.2,
+          "notes": []
+        }
+      ]
+    },
+    "build_wall": {
+      "group": "actions",
+      "about": "build_shape a 10x3 cobblestone wall (30 blocks), then 5 single place_block calls. Counts blocks missing at the end and failed placements reported.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 12.3,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "missing": 0,
+          "placeFails": 0
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 12.2,
+          "missing": 0,
+          "placeFails": 0,
+          "shapeReport": "Built wall: placed 30 cobblestone, 0 already present, 0 failed. 11 cobblestone left.",
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 12.2,
+          "calls": [
+            {
+              "bot": "ChalBuild1",
+              "name": "build_shape",
+              "ok": true,
+              "ms": 9579,
+              "msg": "Built wall: placed 30 cobblestone, 0 already present, 0 failed. 11 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild1",
+              "name": "place_block",
+              "ok": true,
+              "ms": 1051,
+              "msg": "Placed cobblestone at 883, 200, 642 (now cobblestone). 10 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild1",
+              "name": "place_block",
+              "ok": true,
+              "ms": 50,
+              "msg": "Placed cobblestone at 885, 200, 642 (now cobblestone). 9 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild1",
+              "name": "place_block",
+              "ok": true,
+              "ms": 50,
+              "msg": "Placed cobblestone at 887, 200, 642 (now cobblestone). 8 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild1",
+              "name": "place_block",
+              "ok": true,
+              "ms": 51,
+              "msg": "Placed cobblestone at 889, 200, 642 (now cobblestone). 7 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild1",
+              "name": "place_block",
+              "ok": true,
+              "ms": 954,
+              "msg": "Placed cobblestone at 891, 200, 642 (now cobblestone). 6 cobblestone left."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 12.3,
+          "missing": 0,
+          "placeFails": 0,
+          "shapeReport": "Built wall: placed 30 cobblestone, 0 already present, 0 failed. 11 cobblestone left.",
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 12.3,
+          "calls": [
+            {
+              "bot": "ChalBuild2",
+              "name": "build_shape",
+              "ok": true,
+              "ms": 9608,
+              "msg": "Built wall: placed 30 cobblestone, 0 already present, 0 failed. 11 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild2",
+              "name": "place_block",
+              "ok": true,
+              "ms": 1052,
+              "msg": "Placed cobblestone at 883, 200, 642 (now cobblestone). 10 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild2",
+              "name": "place_block",
+              "ok": true,
+              "ms": 50,
+              "msg": "Placed cobblestone at 885, 200, 642 (now cobblestone). 9 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild2",
+              "name": "place_block",
+              "ok": true,
+              "ms": 50,
+              "msg": "Placed cobblestone at 887, 200, 642 (now cobblestone). 8 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild2",
+              "name": "place_block",
+              "ok": true,
+              "ms": 51,
+              "msg": "Placed cobblestone at 889, 200, 642 (now cobblestone). 7 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild2",
+              "name": "place_block",
+              "ok": true,
+              "ms": 960,
+              "msg": "Placed cobblestone at 891, 200, 642 (now cobblestone). 6 cobblestone left."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 12.3,
+          "missing": 0,
+          "placeFails": 0,
+          "shapeReport": "Built wall: placed 30 cobblestone, 0 already present, 0 failed. 11 cobblestone left.",
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 12.3,
+          "calls": [
+            {
+              "bot": "ChalBuild3",
+              "name": "build_shape",
+              "ok": true,
+              "ms": 9652,
+              "msg": "Built wall: placed 30 cobblestone, 0 already present, 0 failed. 11 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild3",
+              "name": "place_block",
+              "ok": true,
+              "ms": 1053,
+              "msg": "Placed cobblestone at 883, 200, 642 (now cobblestone). 10 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild3",
+              "name": "place_block",
+              "ok": true,
+              "ms": 49,
+              "msg": "Placed cobblestone at 885, 200, 642 (now cobblestone). 9 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild3",
+              "name": "place_block",
+              "ok": true,
+              "ms": 49,
+              "msg": "Placed cobblestone at 887, 200, 642 (now cobblestone). 8 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild3",
+              "name": "place_block",
+              "ok": true,
+              "ms": 50,
+              "msg": "Placed cobblestone at 889, 200, 642 (now cobblestone). 7 cobblestone left."
+            },
+            {
+              "bot": "ChalBuild3",
+              "name": "place_block",
+              "ok": true,
+              "ms": 950,
+              "msg": "Placed cobblestone at 891, 200, 642 (now cobblestone). 6 cobblestone left."
+            }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    "zombies": {
+      "group": "combat",
+      "about": "Roofed 15x15 arena, stone sword, 4 adult zombies summoned around the edges (normal difficulty: they may call reinforcements). Calls attack (hostile) until none are left (max 90 s); when attack stops on low health it calls flee then eat, as the skill advises. Success = all dead and the bot alive.",
+      "summary": {
+        "runs": 3,
+        "successes": 1,
+        "successRate": 0.33,
+        "medianTimeS": 17.2,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 2,
+        "meanDamage": 27.3,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "zombiesLeft": 0.0,
+          "minHealth": 4.67,
+          "retreats": 0.67
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 17.2,
+          "zombiesLeft": 0,
+          "damage": 18,
+          "minHealth": 14,
+          "retreats": 0,
+          "calls": [
+            {
+              "bot": "ChalZomb1",
+              "name": "attack",
+              "ok": true,
+              "ms": 4709,
+              "msg": "Killed zombie in 4s using stone_sword. HP 20 -> 18. Picked up rotten_fleshx2."
+            },
+            {
+              "bot": "ChalZomb1",
+              "name": "attack",
+              "ok": true,
+              "ms": 401,
+              "msg": "Killed zombie in 0s using stone_sword. HP 20 -> 20. No drops picked up."
+            },
+            {
+              "bot": "ChalZomb1",
+              "name": "attack",
+              "ok": true,
+              "ms": 4163,
+              "msg": "Killed zombie in 3s using stone_sword. HP 20 -> 16. Picked up rotten_fleshx1."
+            },
+            {
+              "bot": "ChalZomb1",
+              "name": "attack",
+              "ok": true,
+              "ms": 3901,
+              "msg": "Killed zombie in 4s using stone_sword. HP 15 -> 15. No drops picked up."
+            },
+            {
+              "bot": "ChalZomb1",
+              "name": "attack",
+              "ok": true,
+              "ms": 3477,
+              "msg": "Killed zombie in 3s using stone_sword. HP 15 -> 15. Picked up rotten_fleshx2."
+            }
+          ],
+          "deaths": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 17.2,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": false,
+          "reason": "died",
+          "zombiesLeft": null,
+          "damage": 31,
+          "minHealth": 0,
+          "retreats": 1,
+          "calls": [
+            {
+              "bot": "ChalZomb2",
+              "name": "attack",
+              "ok": true,
+              "ms": 6437,
+              "msg": "Killed zombie in 5s using stone_sword. HP 20 -> 12. Picked up rotten_fleshx1."
+            },
+            {
+              "bot": "ChalZomb2",
+              "name": "attack",
+              "ok": false,
+              "ms": 4759,
+              "msg": "Stopped fighting zombie because health is low (5). Use flee, eat, or build_shelter."
+            },
+            {
+              "bot": "ChalZomb2",
+              "name": "flee",
+              "ok": false,
+              "ms": 1474,
+              "msg": "Aborted"
+            },
+            {
+              "bot": "ChalZomb2",
+              "name": "eat",
+              "ok": false,
+              "ms": 0,
+              "msg": "Food is already full (20/20)."
+            }
+          ],
+          "deaths": 1,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 13.2,
+          "notes": [
+            "12.7s DIED at 400.5 200.0 729.5 (attacked by zombie)"
+          ]
+        },
+        {
+          "attempt": 3,
+          "success": false,
+          "reason": "died",
+          "zombiesLeft": null,
+          "damage": 33,
+          "minHealth": 0,
+          "retreats": 1,
+          "calls": [
+            {
+              "bot": "ChalZomb3",
+              "name": "attack",
+              "ok": true,
+              "ms": 4409,
+              "msg": "Killed zombie in 4s using stone_sword. HP 20 -> 17. No drops picked up."
+            },
+            {
+              "bot": "ChalZomb3",
+              "name": "attack",
+              "ok": false,
+              "ms": 6258,
+              "msg": "Stopped fighting zombie because health is low (6). Use flee, eat, or build_shelter."
+            },
+            {
+              "bot": "ChalZomb3",
+              "name": "flee",
+              "ok": true,
+              "ms": 1584,
+              "msg": "Ran 8 blocks away to 405, 200, 730. 3 hostile(s) still within 12 blocks (zombie, zombie, zombie); consider build_shelter or fighting."
+            },
+            {
+              "bot": "ChalZomb3",
+              "name": "eat",
+              "ok": false,
+              "ms": 0,
+              "msg": "Food is already full (20/20)."
+            },
+            {
+              "bot": "ChalZomb3",
+              "name": "attack",
+              "ok": false,
+              "ms": 627,
+              "msg": "Aborted while fighting zombie (HP 3 -> 0)."
+            }
+          ],
+          "deaths": 1,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 13.4,
+          "notes": [
+            "12.9s DIED at 406.8 200.0 729.5 (attacked by zombie)"
+          ]
+        }
+      ]
+    },
+    "skeleton_sniper": {
+      "group": "combat",
+      "about": "A fenced-in skeleton with a bow on a pillar ~16 blocks away shoots while the bot digs 16 dirt (iron sword in inventory), then the bot idles in wait for 15 s (interruptible). Success = task done and alive; reports damage, DANGER aborts, whether the skeleton died.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 41.1,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 34,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "dirt": 16.33,
+          "minHealth": 4.33,
+          "skeletonAlive": 1,
+          "interrupts": 0.33
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 41.3,
+          "dirt": 17,
+          "damage": 37,
+          "minHealth": 2,
+          "dangerAborts": 0,
+          "interrupts": 0,
+          "skeletonAlive": true,
+          "deaths": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 41.3,
+          "calls": [
+            {
+              "bot": "ChalSkel1",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 26296,
+              "msg": "Collected 17 dirt (mined 17). Inventory now has 17 dirt."
+            },
+            {
+              "bot": "ChalSkel1",
+              "name": "wait",
+              "ok": true,
+              "ms": 15000,
+              "msg": "Waited 15s."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 41.1,
+          "dirt": 16,
+          "damage": 28,
+          "minHealth": 9,
+          "dangerAborts": 0,
+          "interrupts": 0,
+          "skeletonAlive": true,
+          "deaths": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 41.1,
+          "calls": [
+            {
+              "bot": "ChalSkel2",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 26071,
+              "msg": "Collected 16 dirt (mined 16). Inventory now has 16 dirt."
+            },
+            {
+              "bot": "ChalSkel2",
+              "name": "wait",
+              "ok": true,
+              "ms": 15000,
+              "msg": "Waited 15s."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 40.1,
+          "dirt": 16,
+          "damage": 37,
+          "minHealth": 2,
+          "dangerAborts": 1,
+          "interrupts": 1,
+          "skeletonAlive": true,
+          "deaths": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 40.1,
+          "calls": [
+            {
+              "bot": "ChalSkel3",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 29638,
+              "msg": "Collected 16 dirt (mined 16). Inventory now has 16 dirt."
+            },
+            {
+              "bot": "ChalSkel3",
+              "name": "wait",
+              "ok": false,
+              "ms": 10437,
+              "msg": "Aborted after waiting 10s."
+            }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    "retreat": {
+      "group": "combat",
+      "about": "Bot at 8/20 health, three zombies 4 blocks away on three sides, roofed 40x40 arena. Calls flee (distance 20), then idles 10 s. Success = alive, and >= 10 blocks from the nearest zombie when flee returns.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 7.6,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 3,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "nearestZombie": 11.73
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 7.6,
+          "nearestZombie": 11.7,
+          "damage": 3,
+          "health": 17,
+          "deaths": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 7.6,
+          "calls": [
+            {
+              "bot": "ChalFlee1",
+              "name": "flee",
+              "ok": true,
+              "ms": 3099,
+              "msg": "Ran 17 blocks away to 741, 200, 724. 1 hostile(s) still within 12 blocks (zombie); consider build_shelter or fighting."
+            },
+            {
+              "bot": "ChalFlee1",
+              "name": "wait",
+              "ok": false,
+              "ms": 4509,
+              "msg": "Aborted after waiting 5s."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 7.6,
+          "nearestZombie": 11.9,
+          "damage": 3,
+          "health": 17,
+          "deaths": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 7.6,
+          "calls": [
+            {
+              "bot": "ChalFlee2",
+              "name": "flee",
+              "ok": true,
+              "ms": 3100,
+              "msg": "Ran 17 blocks away to 741, 200, 724. 2 hostile(s) still within 12 blocks (zombie, zombie); consider build_shelter or fighting."
+            },
+            {
+              "bot": "ChalFlee2",
+              "name": "wait",
+              "ok": false,
+              "ms": 4529,
+              "msg": "Aborted after waiting 5s."
+            }
+          ],
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 7.6,
+          "nearestZombie": 11.6,
+          "damage": 3,
+          "health": 17,
+          "deaths": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 7.6,
+          "calls": [
+            {
+              "bot": "ChalFlee3",
+              "name": "flee",
+              "ok": true,
+              "ms": 3097,
+              "msg": "Ran 17 blocks away to 741, 200, 724. 1 hostile(s) still within 12 blocks (zombie); consider build_shelter or fighting."
+            },
+            {
+              "bot": "ChalFlee3",
+              "name": "wait",
+              "ok": false,
+              "ms": 4463,
+              "msg": "Aborted after waiting 4s."
+            }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    "natural_wood": {
+      "group": "natural",
+      "about": "Fresh bot at world spawn (terrain restored from a snapshot taken on first use) runs collect_block log x8 repeatedly for 3 minutes. Success = >= 12 logs and no death; reports logs, stuck events, deaths.",
+      "summary": {
+        "runs": 3,
+        "successes": 3,
+        "successRate": 1,
+        "medianTimeS": 189.6,
+        "stuck": 0,
+        "unsticks": 0,
+        "stuckFails": 0,
+        "deaths": 0,
+        "meanDamage": 0.7,
+        "forcedMoves": 0,
+        "hung": 0,
+        "thrown": 0,
+        "timeouts": 0,
+        "harnessErrors": 0,
+        "keys": {
+          "logs": 21,
+          "failedCalls": 0.67
+        }
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "success": true,
+          "timeS": 190.3,
+          "logs": 21,
+          "failedCalls": 1,
+          "calls": [
+            {
+              "bot": "ChalNat1",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 56892,
+              "msg": "Collected 9 dark_oak_log (mined 9). Inventory now has 9 dark_oak_log."
+            },
+            {
+              "bot": "ChalNat1",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 103376,
+              "msg": "Collected 3 oak_log + 5 dark_oak_log (mined 10). Inventory now has 3 oak_log, 14 dark_oak_log."
+            },
+            {
+              "bot": "ChalNat1",
+              "name": "collect_block",
+              "ok": false,
+              "ms": 30001,
+              "msg": "Aborted after mining 3 log (gained 1 oak_log + 3 dark_oak_log)."
+            }
+          ],
+          "deaths": 0,
+          "damage": 2,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 190.3,
+          "notes": []
+        },
+        {
+          "attempt": 2,
+          "success": true,
+          "timeS": 181.1,
+          "logs": 21,
+          "failedCalls": 0,
+          "calls": [
+            {
+              "bot": "ChalNat2",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 54599,
+              "msg": "Collected 9 dark_oak_log (mined 9). Inventory now has 9 dark_oak_log."
+            },
+            {
+              "bot": "ChalNat2",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 96498,
+              "msg": "Collected 2 oak_log + 7 dark_oak_log (mined 9). Inventory now has 2 oak_log, 16 dark_oak_log."
+            },
+            {
+              "bot": "ChalNat2",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 29991,
+              "msg": "Collected 3 oak_log of 8 wanted (out of time for this action). Inventory has 5 oak_log. Call again for the rest."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 181.1,
+          "notes": []
+        },
+        {
+          "attempt": 3,
+          "success": true,
+          "timeS": 189.6,
+          "logs": 21,
+          "failedCalls": 1,
+          "calls": [
+            {
+              "bot": "ChalNat3",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 54324,
+              "msg": "Collected 8 dark_oak_log (mined 9). Inventory now has 8 dark_oak_log."
+            },
+            {
+              "bot": "ChalNat3",
+              "name": "collect_block",
+              "ok": true,
+              "ms": 106300,
+              "msg": "Collected 2 oak_log + 7 dark_oak_log (mined 8). Inventory now has 2 oak_log, 15 dark_oak_log."
+            },
+            {
+              "bot": "ChalNat3",
+              "name": "collect_block",
+              "ok": false,
+              "ms": 29001,
+              "msg": "Aborted after mining 4 log (gained 4 oak_log)."
+            }
+          ],
+          "deaths": 0,
+          "damage": 0,
+          "unsticks": 0,
+          "stuckFails": 0,
+          "forcedMoves": 0,
+          "hung": 0,
+          "thrown": 0,
+          "lavaTicks": 0,
+          "elapsedS": 189.6,
+          "notes": []
+        }
+      ]
+    }
+  },
+  "notes": "zombies rerun separately at 2026-12-20T00:07:07.328Z after its script was changed to flee+eat when attack stops on low health (first baseline: 2/3, 1 death while repeatedly re-attacking at 3 hp)."
+}
