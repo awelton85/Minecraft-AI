@@ -1,0 +1,44 @@
+diff --git a/node_modules/prismarine-physics/index.js b/node_modules/prismarine-physics/index.js
+index d95ce7f..e1558ee 100644
+--- a/node_modules/prismarine-physics/index.js
++++ b/node_modules/prismarine-physics/index.js
+@@ -10,6 +10,7 @@ function makeSupportFeature (mcData) {
+ 
+ function Physics (mcData, world) {
+   const supportFeature = makeSupportFeature(mcData)
++  const modernWaterBox = typeof mcData.isNewerOrEqualTo === 'function' && mcData.isNewerOrEqualTo('1.13')
+   const blocksByName = mcData.blocksByName
+ 
+   // Block Slipperiness
+@@ -34,6 +35,9 @@ function Physics (mcData, world) {
+   const lavaIds = [blocksByName.lava.id, blocksByName.flowing_lava ? blocksByName.flowing_lava.id : -1]
+   const ladderId = blocksByName.ladder.id
+   const vineId = blocksByName.vine.id
++  // the other vines the game lets a player climb: cave vines with their berries, and the two nether vines
++  const otherVineIds = new Set(['cave_vines', 'cave_vines_plant', 'twisting_vines', 'twisting_vines_plant', 'weeping_vines', 'weeping_vines_plant']
++    .map(name => blocksByName[name]?.id).filter(id => id !== undefined))
+   const scaffoldingId = blocksByName.scaffolding ? blocksByName.scaffolding.id : -1 // 1.14+
+ 
+   // NOTE: Copper trapdoors is coming in 1.21.
+@@ -439,7 +443,7 @@ function Physics (mcData, world) {
+   function isOnLadder (world, pos) {
+     const block = world.getBlock(pos)
+     if (!block) { return false }
+-    if (block.type === ladderId || block.type === vineId) { return true }
++    if (block.type === ladderId || block.type === vineId || otherVineIds.has(block.type)) { return true }
+     if (scaffoldingId !== -1 && block.type === scaffoldingId) { return true }
+ 
+     // Since 1.9, when a trapdoor satisfies the following conditions, it also becomes climbable:
+@@ -706,7 +710,11 @@ function Physics (mcData, world) {
+     const vel = entity.vel
+     const pos = entity.pos
+ 
+-    const waterBB = getPlayerBB(pos).contract(0.001, 0.401, 0.001)
++    // (Minecraft-AI) Since 1.13 the game counts a player as in water while any part of its box (shrunk by 0.001)
++    // touches water; the 0.4 shrink from the bottom is the 1.12 rule. With it the bot left the water state while its
++    // feet were still under the surface, lost the push that lifts a player against a bank out of the water, and
++    // could never climb onto a bank one block above the water: it sank against it.
++    const waterBB = getPlayerBB(pos).contract(0.001, modernWaterBox ? 0.001 : 0.401, 0.001)
+     const lavaBB = getPlayerBB(pos).contract(0.1, 0.4, 0.1)
+ 
+     entity.isInWater = isInWaterApplyCurrent(world, waterBB, vel)
