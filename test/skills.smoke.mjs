@@ -648,6 +648,7 @@ tests.grief = async () => {
   r = await run(ctx, 'collect_block', { block: 'oak_planks', count: 2 });
   check('collect_block refuses planks of a build', !r.ok && /force/.test(r.err.message), r.err?.message);
   await mc(`setblock ${f.x + 3} ${f.y} ${f.z - 5} chest`);
+  await sleep(800); // the console command is asynchronous: let the block reach the bot before dig_block_at looks
   r = await run(ctx, 'collect_block', { block: 'chest' });
   check('collect_block refuses chests', !r.ok && /force/.test(r.err.message), r.err?.message);
   r = await run(ctx, 'collect_block', { block: 'wheat' });
