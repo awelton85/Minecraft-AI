@@ -103,5 +103,10 @@ The bots answer in game chat, and the dashboard reads their replies aloud if TTS
 npm test                       # unit tests
 node test/skills.smoke.mjs     # skill smoke test against a local server
 node test/web.smoke.mjs        # dashboard API smoke test
+node test/challenges/run.mjs   # challenge suite: scored movement/combat/crafting courses (needs a spare server)
+node test/challenges/compare.mjs before.json after.json   # compare two challenge runs
 ```
+`npm install` also applies the library fixes in `patches/` (patch-package). If a bot behaves oddly after an update,
+run `npm install` again and check that it prints "Applying patches..." with a tick for each package.
+See [test/challenges/README.md](test/challenges/README.md) for the challenge suite.
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the internals.

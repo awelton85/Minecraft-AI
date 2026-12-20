@@ -170,6 +170,7 @@ Address them by name in chat. `everyone …` goes to all of them. Bot-to-bot cha
 3. Run **`setup.bat`** again. It installs any new dependencies and skips downloads you already have.
    - Or, in a terminal, run `npm install`.
    - In PowerShell, type `npm.cmd install` instead (see Troubleshooting).
+   - This also re-applies the project's fixes to the Minecraft libraries. You should see "Applying patches..." followed by a line with a tick for each library. Never skip this step after an update.
 4. Start the server and the bots as usual.
 
 Your world, settings, API key and the bots' memories are kept.
