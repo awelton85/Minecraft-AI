@@ -21,7 +21,12 @@ async function openChestAt(ctx, args) {
   const bot = ctx.bot;
   let block;
   if (args && args.x !== undefined && args.y !== undefined && args.z !== undefined) {
-    block = blockAtSafe(bot, vecFrom(args));
+    const p = vecFrom(args);
+    // "our chest at x,y,z" may be far away / not loaded yet: go there first
+    if (!blockAtSafe(bot, p) || bot.entity.position.distanceTo(p) > 48) {
+      await moveTo(ctx, new goals.GoalNear(p.x, p.y, p.z, 2), { label: `chest at ${fmtPos(p)}`, timeoutMs: Math.max(5000, Math.min(90000, timeLeft(ctx) - 15000)) });
+    }
+    block = blockAtSafe(bot, p);
     if (!block || !CONTAINER_NAMES.includes(block.name)) throw new SkillError(`There is no chest/barrel at ${fmtPos(vecFrom(args))} (found ${block?.name ?? 'nothing'}).`);
   } else {
     block = findNearestBlock(ctx, CONTAINER_NAMES, 40);
@@ -156,7 +161,16 @@ export const inventorySkills = [
     async run(ctx, args) {
       const bot = ctx.bot;
       const startFood = bot.food;
-      if (startFood >= 20 && bot.game?.gameMode !== 'creative') throw new SkillError('Food is already full (20/20).');
+      if (startFood >= 20 && bot.game?.gameMode !== 'creative') {
+        // Only "always edible" food works at full hunger; it is also the only food that heals directly.
+        const heal = bot.health < 14 && bot.inventory.items().find((it) => /^(enchanted_)?golden_apple$/.test(it.name));
+        if (!heal) {
+          throw new SkillError(`Food is already full (20/20), so you can't eat now. ${bot.health < 20 ? `Health (${Math.round(bot.health)}/20) regenerates by itself while food stays high (about 1 HP every 1-4 s): stay out of danger for a while (flee, build_shelter, wait).` : ''}`.trim());
+        }
+        await equipItem(ctx, heal);
+        await withTimeout(ctx, bot.consume(), 8000, `Eating ${heal.name}`, () => bot.deactivateItem());
+        return `Ate ${heal.name} to heal (health now ${Math.round(bot.health)}/20, regenerating).`;
+      }
       const foods = bot.registry.foodsByName;
       let eaten = [];
       for (let i = 0; i < 6; i++) {
@@ -268,6 +282,7 @@ export const inventorySkills = [
       const bot = ctx.bot;
       const r = resolveItem(ctx, args.item);
       const { block, win } = await openChestAt(ctx, args);
+      let taken;
       try {
         const contents = contentsOf(win);
         const name = r.names.filter((n) => contents[n]).sort((a, b) => contents[b] - contents[a])[0];
@@ -287,11 +302,13 @@ export const inventorySkills = [
           }
           left -= step;
         }
-        await waitUntil(ctx, () => countItem(bot, name) >= startHave + (n - left), 2000, 100);
-        return `Took ${n - left} ${name} from the ${block.name} at ${fmtPos(block.position)}. Inventory has ${countItem(bot, name)} ${name}.`;
+        taken = { n: n - left, name, startHave };
       } finally {
         ensureClosed(bot, win);
       }
+      // bot.inventory only reflects the transfer once the container window is closed
+      await waitUntil(ctx, () => countItem(bot, taken.name) >= taken.startHave + taken.n, 2000, 100);
+      return `Took ${taken.n} ${taken.name} from the ${block.name} at ${fmtPos(block.position)}. Inventory has ${countItem(bot, taken.name)} ${taken.name}.`;
     },
   },
   {

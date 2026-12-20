@@ -10,13 +10,18 @@ AI-controlled players for Minecraft Java Edition. Each bot is a real player on y
 - **Robustness**:
   - Reconnects automatically with back-off after disconnects, server restarts and kicks.
   - A watchdog catches frozen connections.
-  - Every action has a timeout, and movement has a stuck detector that tries to get unstuck before giving up.
+  - Every action has a timeout, and movement has a stuck detector that tries to get unstuck before giving up. It also catches a bot going back and forth without getting closer (e.g. two bots getting in each other's way).
   - Failed actions are tracked. The model is told to change approach after repeated failures, and a bot that is truly stuck asks you for help instead of burning tokens.
   - LLM errors are retried with back-off. One crashing bot never takes down the others.
 - **Survival reflexes**: auto-eat, auto-equip armour, fights back when attacked while idle (and interrupts waiting, following or exploring to react), warns the model when health gets low from any cause (while an owner is online; otherwise reflexes handle it without API calls), auto-respawn. Deaths are remembered.
 - **Persistent memory per character**: facts, named places, summaries of past sessions and death history. It's stored as JSON in `data/memory/` and can be edited from the dashboard.
 - **Multiple bots at once**: each has its own personality, voice, model and memory. They know about each other, and bot-to-bot chat is rate-limited so they can't loop forever.
 - **About 40 skills**: mining, crafting (auto-crafts planks and sticks), smelting, building shapes and shelters, farming (tilling and planting), chests, item pickup, combat and fleeing, following, exploring, sleeping, returning to where you died, and saved places. Player builds, chests and beds are protected from digging.
+  - `go_to` takes coordinates, a player, a saved place, or "nearest cow" / "nearest crafting_table".
+  - `scan_blocks` gives the model a small layer-by-layer map of the blocks around it (for building, or noticing it is in a hole).
+  - `message_bot` lets bots message each other privately (rate-limited like bot chat; shown in the dashboard chat).
+  - `sleep` and the chest skills accept the x,y,z of a specific bed or chest ("our chest at ...").
+- **Safety rules**: the bots run from fights they can't win (outnumbered, low health, a skeleton shooting from a ledge) instead of fighting back, and never dig holes into the floor of a saved base/home (places named or noted "base"/"home", or saved with `base`; radius in Settings).
 
 ## How it fits together
 

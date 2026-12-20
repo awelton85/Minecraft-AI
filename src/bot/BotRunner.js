@@ -8,6 +8,7 @@ import armorManager from 'mineflayer-armor-manager';
 import minecraftData from 'minecraft-data';
 import { Agent } from '../agent/Agent.js';
 import { applyPhysicsFix, getMovements } from '../skills/util.js';
+import { fightOdds, fleeFrom, RANGED_MOBS } from '../skills/combat.js';
 
 const { pathfinder, Movements } = pathfinderPkg;
 
@@ -201,7 +202,7 @@ export class BotRunner {
     applyPhysicsFix(bot); // client/server hitbox width mismatch -> rubber-banding against walls
     // Same Movements the skills use: protected blocks (player builds, containers, beds...) are never
     // dug, and only cheap junk is used for scaffolding - including during reflex fights.
-    const moves = getMovements({ bot, settings: this.settings });
+    const moves = getMovements({ bot, settings: this.settings, memory: this.memory });
     bot.pathfinder.setMovements(moves);
     if (bot.pvp) bot.pvp.movements = moves; // otherwise pvp swaps in its own default Movements
     bot.pathfinder.thinkTimeout = 10_000;
@@ -250,42 +251,88 @@ export class BotRunner {
       if (r.autoArmor !== false && bot.armorManager) bot.armorManager.equipAll?.();
     } catch (e) { this.log.debug('armor setup:', e.message); }
 
-    // Self defence: when hurt by a hostile and not busy, fight back; when weak, tell the agent.
+    // Never swap the weapon for food in the middle of a fight (auto-eat would equip bread and time out):
+    // auto-eat is paused while mineflayer-pvp is attacking (reflex fights and the attack skill).
+    if (r.autoEat !== false && bot.autoEat) {
+      bot.on('startedAttacking', () => { try { bot.autoEat.cancelEat?.(); bot.autoEat.disableAuto(); } catch { /* ignore */ } });
+      bot.on('stoppedAttacking', () => { try { bot.autoEat.enableAuto(); } catch { /* ignore */ } });
+    }
+
+    // Self defence: when hurt by a hostile and not busy, fight back - or, when the fight is clearly lost
+    // (retreat rule, fightOdds), run; when weak, tell the agent.
     let lastDefense = 0;
     bot.on('entityHurt', (entity) => {
       if (entity !== bot.entity) return;
-      const attacker = nearestHostile(bot, 6);
+      // melee attackers are close; archers (skeleton, pillager, blaze...) shoot from up to ~24 blocks
+      const attacker = nearestHostile(bot, 6) ?? nearestShooter(bot, 24);
+      const far = attacker && attacker.position.distanceTo(bot.entity.position) > 6;
       this._lastDamage = attacker ? `attacked by ${attacker.name}` : 'took damage';
       const now = Date.now();
       if (now - lastDefense < 4000) return;
       lastDefense = now;
-      if (bot.health <= 6) {
+      const action = this.agent.currentAction;
+      // waiting / following / exploring is as good as idle: interrupt it and defend (otherwise the bot stands in
+      // `wait` while a mob kills it, until the model gets round to reacting)
+      const idle = !action || Boolean(action.interruptible);
+      const selfDefense = r.selfDefense !== false;
+      // Getting away / healing must not be cut short by the warning that asked for it.
+      const safeAction = action && SAFETY_ACTIONS.has(action.name);
+      if (bot.health <= 6 || (far && bot.health <= 8 && action && !safeAction)) {
         // Whatever the cause (mob, arrow, lava, drowning, fall, hunger): stop and deal with it.
-        const cause = attacker ? `a ${attacker.name} is attacking you` : `you are taking damage (${describeHazard(bot)})`;
-        this.agent.notify(`DANGER: health ${Math.round(bot.health)}/20 and ${cause}. Get safe or heal now!`, { abortAny: true });
+        const cause = attacker ? `a ${attacker.name} is attacking you${far ? ` from ${Math.round(attacker.position.distanceTo(bot.entity.position))} blocks away` : ''}` : `you are taking damage (${describeHazard(bot)})`;
+        this.agent.notify(`DANGER: health ${Math.round(bot.health)}/20 and ${cause}. Get safe or heal now!`, { abortAny: !safeAction });
+        if (attacker && selfDefense && !safeAction) reflexRetreat(this, bot, `health is low (${Math.round(bot.health)}/20)`);
         return;
       }
       if (!attacker) return;
-      if (r.selfDefense !== false && !this.agent.currentAction && bot.pvp && !bot.pvp.target) {
-        this.log.info(`Defending against ${attacker.name}`);
-        bot.pvp.attack(attacker);
-        // Reflex fights are short; the agent decides about anything longer.
-        clearTimeout(this._reflexTimer);
-        this._reflexTimer = setTimeout(() => { if (bot.pvp?.target === attacker) bot.pvp.stop(); }, 15_000);
+      // Retreat rule: don't start (or keep up) a reflex fight that is clearly lost: outnumbered, low health,
+      // a ranged/flying attacker out of reach. Run instead and tell the agent.
+      const odds = fightOdds(bot, attacker);
+      if (selfDefense && idle && bot.pvp && !this._retreating) {
+        if (action) {
+          this._lastAttackNotice = now;
+          this.agent.notify(`Stopped ${action.name}: a ${attacker.name} is attacking you (health ${Math.round(bot.health)}/20). ${odds.fight ? 'Fighting back.' : `Retreating: ${odds.reason}.`}`, { urgent: true });
+        }
+        if (!odds.fight) {
+          if (bot.pvp.target) { try { bot.pvp.stop(); } catch { /* ignore */ } }
+          reflexRetreat(this, bot, odds.reason);
+        } else if (!bot.pvp.target) {
+          this.log.info(`Defending against ${attacker.name}${far ? ' (closing in on a ranged attacker)' : ''}`);
+          // an interrupted action is still unwinding (its cleanup stops pvp): start once it is gone
+          const begin = Date.now();
+          const startFight = () => {
+            if (this.agent.currentAction) { if (Date.now() - begin < 2000) setTimeout(startFight, 100); return; }
+            if (!bot.pvp.target && attacker.isValid !== false) bot.pvp.attack(attacker);
+          };
+          startFight();
+          // Reflex fights are short; the agent decides about anything longer.
+          clearTimeout(this._reflexTimer);
+          const startD = attacker.position.distanceTo(bot.entity.position);
+          this._reflexTimer = setTimeout(() => {
+            if (bot.pvp?.target !== attacker) return;
+            const d = attacker.position.distanceTo(bot.entity.position);
+            bot.pvp.stop();
+            // couldn't get to the archer (fenced in, on a ledge...): get out of its line of fire instead
+            if (far && d > 4 && d > startD - 4) reflexRetreat(this, bot, `can't reach the ${attacker.name} that is shooting at you`);
+          }, far ? 8_000 : 15_000);
+        }
       }
       // Tell the agent at most every 20 s, so a long fight doesn't trigger an LLM call every hit.
       // `urgent` interrupts waiting/following/exploring so the bot can react.
       if (now - (this._lastAttackNotice || 0) > 20_000) {
         this._lastAttackNotice = now;
-        this.agent.notify(`You are being attacked by a ${attacker.name} (health ${Math.round(bot.health)}/20).`, { urgent: true });
+        const where = far ? ` shooting from ${Math.round(attacker.position.distanceTo(bot.entity.position))} blocks away` : '';
+        const advice = odds.fight ? (far ? ' Close in and kill it, or break its line of sight.' : '') : ` Don't fight this: ${odds.reason}. Flee or get to safety.`;
+        this.agent.notify(`You are being attacked by a ${attacker.name}${where} (health ${Math.round(bot.health)}/20).${advice}`, { urgent: true });
       }
     });
   }
 
-  /** A skill is taking over: the reflex fight's auto-stop timer must not cut its fight short. */
+  /** A skill is taking over: the reflex fight's auto-stop timer must not cut its fight short, and a reflex retreat ends. */
   cancelReflexFight() {
     clearTimeout(this._reflexTimer);
     this._reflexTimer = null;
+    this._retreatAbort?.abort(new Error('agent took over'));
   }
 
   setupChat(bot) {
@@ -374,6 +421,61 @@ export class BotRunner {
 const HOSTILE = new Set(['zombie', 'skeleton', 'spider', 'cave_spider', 'creeper', 'witch', 'slime', 'husk', 'stray', 'drowned',
   'zombie_villager', 'phantom', 'pillager', 'vindicator', 'evoker', 'ravager', 'blaze', 'magma_cube', 'hoglin', 'zoglin',
   'piglin_brute', 'silverfish', 'endermite', 'guardian', 'wither_skeleton', 'bogged', 'breeze', 'vex', 'ghast']);
+
+// Actions that already deal with danger: a DANGER warning must not abort them.
+const SAFETY_ACTIONS = new Set(['flee', 'eat', 'come_up_to_surface', 'build_shelter']);
+
+/**
+ * Reflex retreat: run from the nearby hostiles for up to ~20 s, then tell the agent. Self-contained (only uses
+ * runner.settings / memory / log / agent.currentAction / agent.notify), and it gives way as soon as any action starts.
+ */
+function reflexRetreat(runner, bot, reason) {
+  if (runner._retreating || (runner.bot && runner.bot !== bot)) return;
+  runner._retreating = true;
+  const ac = new AbortController();
+  runner._retreatAbort = ac;
+  runner.log.info(`Retreating instead of fighting: ${reason}`);
+  try { bot.pvp?.forceStop?.(); } catch { /* ignore */ }
+  const deadline = Date.now() + 20_000;
+  const ctx = {
+    bot, signal: ac.signal, deadline, timeLeftMs: () => Math.max(0, deadline - Date.now()),
+    settings: runner.settings, memory: runner.memory, log: () => {},
+  };
+  // an action may have been running when this was decided (it is being aborted): wait for it, and stop if a new one starts
+  let started = false;
+  const watch = setInterval(() => {
+    if (runner.agent.currentAction) { if (started) ac.abort(new Error('an action took over')); } else started = true;
+  }, 200);
+  const go = async () => {
+    const end = Date.now() + 3000;
+    while (runner.agent.currentAction && Date.now() < end) await new Promise((res) => setTimeout(res, 100));
+    if (runner.agent.currentAction) throw new Error('busy');
+    started = true;
+    return fleeFrom(ctx, 18);
+  };
+  go()
+    .then((res) => runner.agent.notify(`You retreated instead of fighting (${reason}). ${res}`, { urgent: true }))
+    .catch((e) => {
+      if (!ac.signal.aborted && e.message !== 'busy') runner.agent.notify(`You tried to retreat (${reason}) but: ${e.message}`, { urgent: true });
+    })
+    .finally(() => {
+      clearInterval(watch);
+      if (!ac.signal.aborted) { try { bot.clearControlStates(); } catch { /* ignore */ } }
+      runner._retreating = false;
+      if (runner._retreatAbort === ac) runner._retreatAbort = null;
+    });
+}
+
+function nearestShooter(bot, maxDist) {
+  let best = null;
+  let bestD = maxDist;
+  for (const e of Object.values(bot.entities)) {
+    if (!e?.position || e === bot.entity || !RANGED_MOBS.has(e.name)) continue;
+    const d = e.position.distanceTo(bot.entity.position);
+    if (d < bestD) { best = e; bestD = d; }
+  }
+  return best;
+}
 
 function nearestHostile(bot, maxDist) {
   let best = null;

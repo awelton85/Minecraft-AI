@@ -4,7 +4,7 @@
 import {
   SkillError, goals, moveTo, checkAbort, fmtPos, vecFrom, intArg, resolveBlock, blockIdsFor, countItem, digBlock, collectDrops,
   blockAtSafe, isAir, isLiquid, FACES, findItem, placeItemAt, inventoryCounts, formatCounts, freeSlots, goalForBlock,
-  scanBlocks, equipTool, isProtectedBlockName, timeLeft, outOfTime,
+  scanBlocks, equipTool, isProtectedBlockName, timeLeft, outOfTime, baseFloorAt,
 } from './util.js';
 
 const CROPS = {
@@ -111,7 +111,9 @@ export const gatherSkills = [
           cands = cands.filter((p) => !bad.has(p.toString()));
           if (!cands.length || sinceScan++ > 24) {
             sinceScan = 0;
-            cands = scanBlocks(bot, ids, { maxDistance, count: 64 })
+            // never mine holes into a saved base's floor (filtered inside the scan, so they don't use up the 64 slots)
+            const allowed = args.force === true ? undefined : (p) => !baseFloorAt(bot, p);
+            cands = scanBlocks(bot, ids, { maxDistance, count: 64, filter: allowed })
               .filter((p) => !bad.has(p.toString()))
               .filter((p) => !(p.y < me.y - 0.5 && Math.abs(p.x + 0.5 - me.x) < 0.8 && Math.abs(p.z + 0.5 - me.z) < 0.8)) // not the floor we stand on
               .map((p) => ({ p, score: p.distanceTo(me) + Math.abs(p.y - me.y) * 0.5 }))

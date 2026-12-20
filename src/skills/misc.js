@@ -3,21 +3,25 @@ import {
   SkillError, goals, moveTo, checkAbort, sleep as sleepMs, fmtPos, vecFrom, intArg, numArg, withTimeout,
   blockAtSafe, isHostile, waitUntil, closeOpenWindow, goalForBlock, pickInventoryItem, equipItem, timeLeft, budgetMs, Vec3,
   isLiquid, isAir, isSolid, digBlock, equipTool, placeItemAt, findItem, FACES, outOfTime, formatCounts, inventoryCounts, scanBlocks,
-  isProtectedBlockName, haltPathfinder,
+  isProtectedBlockName, haltPathfinder, baseFloorAt,
 } from './util.js';
 
 /** bot.wake() can hang when the server never confirms: bound it (plain timer, usable during abort cleanup). */
 async function wakeSafe(bot) {
   await Promise.race([bot.wake().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
 }
-import { describeState } from './observe.js';
+import { describeState, describeBlockMap } from './observe.js';
 
 export const miscSkills = [
   {
     name: 'sleep',
-    description: 'Go to the nearest bed (within 32 blocks) and sleep through the night. Only works at night (or in thunderstorms) and when no hostile mobs are within 8 blocks. Sleeping also sets your respawn point. Explains why if it cannot sleep.',
-    params: { type: 'object', properties: {}, additionalProperties: false },
-    async run(ctx) {
+    description: 'Go to the nearest bed (within 32 blocks), or the bed at x,y,z, and sleep through the night. Only works at night (or in thunderstorms) and when no hostile mobs are within 8 blocks. Sleeping also sets your respawn point. Explains why if it cannot sleep.',
+    params: {
+      type: 'object',
+      properties: { x: { type: 'number' }, y: { type: 'number' }, z: { type: 'number' } },
+      additionalProperties: false,
+    },
+    async run(ctx, args) {
       const bot = ctx.bot;
       const t = bot.time?.timeOfDay ?? 0;
       const thunder = bot.isRaining && bot.thunderState > 0;
@@ -28,8 +32,20 @@ export const miscSkills = [
       const near = Object.values(bot.entities).filter((e) => e !== bot.entity && e.position && isHostile(e, bot) && e.position.distanceTo(me) < 8);
       if (near.length) throw new SkillError(`Cannot sleep: hostile mob(s) nearby (${near.slice(0, 3).map((e) => e.name).join(', ')}). Kill them or flee first.`);
       const bedIds = new Set(Object.values(bot.registry.blocksByName).filter((b) => /_bed$/.test(b.name)).map((b) => b.id));
-      const beds = scanBlocks(bot, bedIds, { maxDistance: 32, count: 6 }).sort((a, b) => a.distanceTo(me) - b.distanceTo(me));
-      if (!beds.length) throw new SkillError('No bed within 32 blocks. Craft one (3 wool + 3 planks) and place it with place_block, or explore.');
+      let beds;
+      if (args.x !== undefined && args.y !== undefined && args.z !== undefined) {
+        // a specific bed ("our bed at x,y,z"): walk there first if it is too far away to see
+        const p = vecFrom(args);
+        if (!blockAtSafe(bot, p) || bot.entity.position.distanceTo(p) > 48) {
+          await moveTo(ctx, new goals.GoalNear(p.x, p.y, p.z, 2), { label: `bed at ${fmtPos(p)}`, timeoutMs: budgetMs(ctx, 90000, 15000) });
+        }
+        const b = blockAtSafe(bot, p);
+        if (!b || !bedIds.has(b.type)) throw new SkillError(`There is no bed at ${fmtPos(p)} (found ${b?.name ?? 'nothing'}).`);
+        beds = [p];
+      } else {
+        beds = scanBlocks(bot, bedIds, { maxDistance: 32, count: 6 }).sort((a, b) => a.distanceTo(me) - b.distanceTo(me));
+        if (!beds.length) throw new SkillError('No bed within 32 blocks. Craft one (3 wool + 3 planks) and place it with place_block, give x,y,z of a known bed, or explore.');
+      }
       let lastErr;
       for (const p of beds) {
         const bed = blockAtSafe(bot, p);
@@ -123,6 +139,23 @@ export const miscSkills = [
     },
   },
   {
+    name: 'scan_blocks',
+    description: 'Top-down text map of the blocks around you, layer by layer (above head to below feet), with a legend. Use to plan builds, check what you built, or see if you are in a hole / near water or lava.',
+    capabilities: ['observe'],
+    params: {
+      type: 'object',
+      properties: {
+        radius: { type: 'integer', minimum: 1, maximum: 8, description: 'default 4' },
+        up: { type: 'integer', minimum: 0, maximum: 6, description: 'layers above feet, default 2' },
+        down: { type: 'integer', minimum: 0, maximum: 6, description: 'layers below feet, default 2' },
+      },
+      additionalProperties: false,
+    },
+    async run(ctx, args) {
+      return describeBlockMap(ctx.bot, { radius: intArg(args.radius, 4, 1, 8), up: intArg(args.up, 2, 0, 6), down: intArg(args.down, 2, 0, 6) });
+    },
+  },
+  {
     name: 'chat',
     description: 'Say something in the in-game chat (visible to all players). Keep it short.',
     params: {
@@ -136,6 +169,28 @@ export const miscSkills = [
       if (!text) throw new SkillError('Nothing to say.');
       await ctx.say(text);
       return `Said: ${text.slice(0, 120)}`;
+    },
+  },
+  {
+    name: 'message_bot',
+    description: 'Privately message another AI bot by name, or "all". They read it with their next turn; no reply is owed. interrupt:true wakes them now (cuts short waiting/following/exploring): only for things that cannot wait. Limited until a human speaks, so do not chat back and forth.',
+    params: {
+      type: 'object',
+      properties: { to: { type: 'string', description: 'bot name or "all"' }, text: { type: 'string' }, interrupt: { type: 'boolean' } },
+      required: ['to', 'text'],
+      additionalProperties: false,
+    },
+    async run(ctx, args) {
+      const text = String(args.text ?? '').trim().slice(0, 500);
+      const to = String(args.to ?? '').trim();
+      if (!text || !to) throw new SkillError('Give a recipient (`to`: a bot name or "all") and the message `text`.');
+      if (typeof ctx.manager?.messageBot !== 'function') throw new SkillError('Bot messaging is not available here.');
+      const res = ctx.manager.messageBot(ctx.bot.username, to, text, { interrupt: args.interrupt === true });
+      if (res.error) throw new SkillError(res.error);
+      const parts = res.recipients.map((r) => `${r.name}: ${r.status}`);
+      const sent = res.recipients.filter((r) => r.delivered).length;
+      if (!sent) throw new SkillError(`Message not delivered. ${parts.join('; ')}.`);
+      return `Message sent to ${sent} bot(s)${args.interrupt === true ? ' with interrupt' : ''}. ${parts.join('; ')}.`;
     },
   },
   {
@@ -263,6 +318,8 @@ export const miscSkills = [
             if (!b || isAir(b) || b.boundingBox === 'empty') continue;
             if (b.hardness === -1 || b.name === 'bedrock') { stop = `unbreakable ${b.name}`; break; }
             if (isProtectedBlockName(b.name) || /(chest|spawner|_bed$)/.test(b.name)) { stop = `reached a built structure (${b.name} at ${fmtPos(c)})`; break; }
+            const base = baseFloorAt(bot, c);
+            if (base) { stop = `that would dig into the floor of the base "${base.name}"; go at least ${Math.ceil(base.r)} blocks away from it first`; break; }
             if (bot.entity.position.distanceTo(c.offset(0.5, 0.5, 0.5)) > 4.3) break;
             try { await digBlock(ctx, b, { timeoutMs: 15000 }); } catch (e) { if (e.message === 'Aborted') throw e; stop = e.message; break; }
           }
@@ -289,7 +346,7 @@ export const miscSkills = [
       const y = Math.floor(bot.entity.position.y);
       return y === targetY
         ? `Reached y=${y} at ${fmtPos(bot.entity.position)} after ${steps} steps (tunnel heading ${args.direction ?? 'forward'}).`
-        : `Dug ${steps} steps; now at ${fmtPos(bot.entity.position)} (y=${y}, target ${targetY}). Stopped: ${stop || 'unknown'}. Call again to continue${stop && /lava|water|unbreakable|structure/.test(stop) ? ' (try another direction)' : ''}.`;
+        : `Dug ${steps} steps; now at ${fmtPos(bot.entity.position)} (y=${y}, target ${targetY}). Stopped: ${stop || 'unknown'}. Call again to continue${stop && /lava|water|unbreakable|structure|base/.test(stop) ? ' (try another direction)' : ''}.`;
     },
   },
 ];

@@ -1,6 +1,6 @@
 // Skill registry. Contract: see docs/ARCHITECTURE.md ("Skill contract").
-import { SkillError, stopEverything, closeOpenWindow, haltPathfinder } from './util.js';
-import { movementSkills } from './movement.js';
+import { SkillError, stopEverything, closeOpenWindow, haltPathfinder, trackContext } from './util.js';
+import { movementSkills, movementAliases } from './movement.js';
 import { gatherSkills } from './gather.js';
 import { craftSkills } from './craft.js';
 import { buildSkills } from './build.js';
@@ -26,6 +26,7 @@ function wrap(skill) {
         ctx = Object.create(ctx0, { deadline: { value: Date.now() + FALLBACK_BUDGET_MS } });
       }
       if (ctx.signal?.aborted) throw new SkillError('Aborted');
+      trackContext(ctx); // base protection reads this bot's saved places
       closeOpenWindow(ctx.bot); // a window leaked by an earlier skill breaks crafting for good
       try {
         let out = await inner(ctx, args ?? {});
@@ -52,8 +53,28 @@ export const skills = [
 const byName = new Map(skills.map((s) => [s.name, s]));
 if (byName.size !== skills.length) throw new Error('Duplicate skill names in registry');
 
+// Retired tool names that still work when called (old conversations, models that remember them) but are not
+// offered as tools. All of them map onto go_to.
+const ALIASES = {};
+for (const [alias, mapArgs] of Object.entries(movementAliases)) {
+  const t = byName.get('go_to');
+  if (!t || byName.has(alias)) throw new Error(`Bad skill alias ${alias}`);
+  ALIASES[alias] = { ...t, name: alias, run: (ctx, args = {}) => t.run(ctx, mapArgs(args ?? {})) };
+}
+
 export function getSkill(name) {
-  return byName.get(name);
+  return byName.get(name) ?? ALIASES[name];
+}
+
+/**
+ * Capability flags: a skill may declare `capabilities: ['observe' | 'code' | 'vision' | ...]`. Skills that need a
+ * capability outside this always-on set are only offered when it is listed in settings.agent.capabilities. This is the
+ * hook for future risky tools (LLM-written code, screenshots) that must stay off unless a sandbox is configured.
+ */
+const BASE_CAPABILITIES = new Set(['observe', 'act', 'chat', 'memory']);
+export function availableSkills(settings) {
+  const extra = new Set(settings?.agent?.capabilities ?? []);
+  return skills.filter((s) => (s.capabilities ?? []).every((c) => BASE_CAPABILITIES.has(c) || extra.has(c)));
 }
 
 export { describeState } from './observe.js';

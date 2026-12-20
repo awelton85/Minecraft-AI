@@ -2,7 +2,7 @@
 import {
   SkillError, goals, Vec3, moveTo, goNear, checkAbort, sleep, fmtPos, vecFrom, numArg, intArg, findPlayerEntity,
   playerExists, stopEverything, isSolid, isAir, isLiquid, blockAtSafe, feetPos, towerUp, inHole, digBlock, findPlaceableJunk, getMovements,
-  timeLeft, outOfTime, budgetMs, scanBlocks, surfaceCells, haltPathfinder,
+  timeLeft, outOfTime, budgetMs, scanBlocks, surfaceCells, haltPathfinder, isBasePlace, resolveBlock, blockIdsFor, normName, goalForBlock,
 } from './util.js';
 
 const visited = new WeakMap(); // bot -> Set of 32x32 cells already explored
@@ -18,67 +18,26 @@ const cellOf = (x, z) => `${Math.floor(x / 32)},${Math.floor(z / 32)}`;
 export const movementSkills = [
   {
     name: 'go_to',
-    description: 'Walk (pathfind) to coordinates. Digs/places blocks when needed (never breaks doors/builds). `range`: stop within N blocks (default 1). If y is omitted only x/z are targeted and the final height is wherever the path ends (could be underground). Long trips may stop early with progress: call again. Fails clearly if unreachable.',
+    description: 'Walk (pathfind) to x,(y),z OR to a `target`: a player name, a saved place name, or "nearest <mob or block>" (e.g. "nearest cow", "nearest crafting_table"). Digs/places blocks when needed (never breaks doors/builds). `range`: stop within N blocks. Without y the final height is wherever the path ends. Long trips may stop early with progress: call again.',
     params: {
       type: 'object',
       properties: {
+        target: { type: 'string', description: 'player, saved place, or "nearest <type>"; use instead of x/z' },
         x: { type: 'number' }, y: { type: 'number', description: 'optional height' }, z: { type: 'number' },
-        range: { type: 'number', minimum: 0, description: 'stop when within this many blocks (default 1)' },
+        range: { type: 'number', minimum: 0, description: 'stop within N blocks (default 1; 3 for players)' },
       },
-      required: ['x', 'z'],
       additionalProperties: false,
     },
     async run(ctx, args) {
-      const x = numArg(args.x), z = numArg(args.z);
-      const range = numArg(args.range, 1);
-      if (x === undefined || z === undefined) throw new SkillError('x and z are required.');
-      if (args.y !== undefined && args.y !== null) {
-        const minY = ctx.bot.game?.minY ?? -64;
-        const maxY = minY + (ctx.bot.game?.height ?? 384) - 1;
-        const y = numArg(args.y);
-        if (y === undefined || y < minY || y > maxY) {
-          throw new SkillError(`y=${args.y} is outside the world (valid height ${minY} to ${maxY} in this dimension).`);
-        }
+      let a = args;
+      const target = typeof args.target === 'string' ? args.target.trim() : '';
+      if (target && numArg(args.x) === undefined) {
+        // small models like to put coordinates in `target`
+        const m = target.match(/^[([]?\s*(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)(?:[\s,]+(-?\d+(?:\.\d+)?))?\s*[)\]]?$/);
+        if (!m) return goToTarget(ctx, target, args.range);
+        a = m[3] !== undefined ? { x: +m[1], y: +m[2], z: +m[3], range: args.range } : { x: +m[1], z: +m[2], range: args.range };
       }
-      let goal;
-      if (args.y === undefined || args.y === null) goal = new goals.GoalNearXZ(x, z, Math.max(range, 1));
-      else if (range <= 0.5) goal = new goals.GoalBlock(Math.floor(x), Math.floor(numArg(args.y)), Math.floor(z));
-      else goal = new goals.GoalNear(x, numArg(args.y), z, range);
-      const bot = ctx.bot;
-      const start = bot.entity.position.clone();
-      const tgt = new Vec3(x, args.y ?? start.y, z);
-      const label = `${Math.round(x)}, ${args.y ?? '~'}, ${Math.round(z)}`;
-      const toGo = () => Math.round(args.y === undefined || args.y === null ? Math.hypot(bot.entity.position.x - x, bot.entity.position.z - z) : bot.entity.position.distanceTo(tgt));
-      try {
-        await moveTo(ctx, goal, { label });
-      } catch (err) {
-        const moved = Math.round(bot.entity.position.distanceTo(start));
-        if (err.message === 'Aborted' && moved >= 2) throw new SkillError(`Aborted after moving ${moved} blocks; now at ${fmtPos(bot.entity.position)}, ${toGo()} blocks from ${label}.`);
-        if (err.code === 'timeout' && moved >= 3) return `Moved ${moved} blocks toward ${label}; now at ${fmtPos(bot.entity.position)}, ${toGo()} blocks to go. Call go_to again to continue.`;
-        throw err;
-      }
-      return `Arrived at ${fmtPos(bot.entity.position)}${args.y === undefined || args.y === null ? ' (height not specified)' : ''}.`;
-    },
-  },
-  {
-    name: 'go_to_player',
-    description: 'Walk to a player who is currently visible/loaded nearby (not just online) and stop `distance` blocks from them.',
-    params: {
-      type: 'object',
-      properties: { name: { type: 'string' }, distance: { type: 'number', minimum: 1, description: 'default 3' } },
-      required: ['name'],
-      additionalProperties: false,
-    },
-    async run(ctx, args) {
-      const e = findPlayerEntity(ctx.bot, args.name);
-      if (!e) {
-        if (playerExists(ctx.bot, args.name)) throw new SkillError(`${args.name} is online but too far away for me to see. Ask them for their coordinates and use go_to.`);
-        throw new SkillError(`Player "${args.name}" is not online.`);
-      }
-      const d = numArg(args.distance, 3);
-      await moveTo(ctx, new goals.GoalNear(e.position.x, e.position.y, e.position.z, d), { label: args.name });
-      const e2 = findPlayerEntity(ctx.bot, args.name) ?? e;
-      return `Now ${Math.round(e2.position.distanceTo(ctx.bot.entity.position))} blocks from ${args.name} at ${fmtPos(ctx.bot.entity.position)}.`;
+      return goToCoords(ctx, a);
     },
   },
   {
@@ -200,12 +159,12 @@ export const movementSkills = [
   },
   {
     name: 'save_place',
-    description: 'Remember the current position (or given x,y,z) under a name such as "home" or "iron mine" so you can return later with go_to_place. Overwrites an existing place with the same name.',
+    description: 'Remember the current position (or given x,y,z) under a name such as "home" or "iron mine" so you can return later with go_to (target: name). base:true (or "base"/"home" in the name/note) protects its floor from digging. Overwrites a place with the same name.',
     params: {
       type: 'object',
       properties: {
         name: { type: 'string' }, note: { type: 'string', description: 'optional short note' },
-        x: { type: 'number' }, y: { type: 'number' }, z: { type: 'number' },
+        x: { type: 'number' }, y: { type: 'number' }, z: { type: 'number' }, base: { type: 'boolean' },
       },
       required: ['name'],
       additionalProperties: false,
@@ -214,8 +173,11 @@ export const movementSkills = [
       if (!args.name?.trim()) throw new SkillError('A place name is required.');
       const p = args.x !== undefined && args.z !== undefined ? { x: Math.floor(args.x), y: Math.floor(args.y ?? ctx.bot.entity.position.y), z: Math.floor(args.z) } : ctx.bot.entity.position.floored();
       const dimension = (ctx.bot.game?.dimension ?? 'overworld').replace('minecraft:', '');
-      ctx.memory.setPlace(args.name.trim(), { x: p.x, y: p.y, z: p.z, dimension, note: args.note ?? '' });
-      return `Saved place "${args.name.trim()}" at ${p.x}, ${p.y}, ${p.z} (${dimension}).`;
+      const place = { x: p.x, y: p.y, z: p.z, dimension, note: args.note ?? '' };
+      if (typeof args.base === 'boolean') place.base = args.base;
+      ctx.memory.setPlace(args.name.trim(), place);
+      const prot = isBasePlace({ name: args.name, ...place });
+      return `Saved place "${args.name.trim()}" at ${p.x}, ${p.y}, ${p.z} (${dimension})${prot ? '; marked as a base: its floor will not be dug through' : ''}.`;
     },
   },
   {
@@ -226,30 +188,7 @@ export const movementSkills = [
       const list = ctx.memory.listPlaces();
       if (!list.length) return 'No saved places yet. Use save_place.';
       const me = ctx.bot.entity.position;
-      return list.map((p) => `${p.name}: ${p.x}, ${p.y}, ${p.z} (${p.dimension ?? '?'}, ${Math.round(Math.hypot(p.x - me.x, p.z - me.z))}m away)${p.note ? ' - ' + p.note : ''}`).join('\n');
-    },
-  },
-  {
-    name: 'go_to_place',
-    description: 'Walk to a place previously saved with save_place.',
-    params: {
-      type: 'object',
-      properties: { name: { type: 'string' }, range: { type: 'number', minimum: 0, description: 'default 2' } },
-      required: ['name'],
-      additionalProperties: false,
-    },
-    async run(ctx, args) {
-      const p = ctx.memory.getPlace(args.name);
-      if (!p) {
-        const names = ctx.memory.listPlaces().map((x) => x.name);
-        throw new SkillError(`No saved place called "${args.name}".${names.length ? ' Known places: ' + names.join(', ') + '.' : ' No places saved yet.'}`);
-      }
-      const dim = (ctx.bot.game?.dimension ?? 'overworld').replace('minecraft:', '');
-      if (p.dimension && p.dimension.replace('minecraft:', '') !== dim) {
-        throw new SkillError(`"${p.name ?? args.name}" is in the ${p.dimension}, but I am in the ${dim}.`);
-      }
-      await goNear(ctx, new Vec3(p.x, p.y, p.z), numArg(args.range, 2), { label: p.name ?? args.name });
-      return `Arrived at ${p.name ?? args.name} (${fmtPos(ctx.bot.entity.position)}).`;
+      return list.map((p) => `${p.name}: ${p.x}, ${p.y}, ${p.z} (${p.dimension ?? '?'}, ${Math.round(Math.hypot(p.x - me.x, p.z - me.z))}m away)${isBasePlace(p) ? ' [base]' : ''}${p.note ? ' - ' + p.note : ''}`).join('\n');
     },
   },
   {
@@ -318,3 +257,131 @@ export const movementSkills = [
     },
   },
 ];
+
+// ---------------------------------------------------------------- go_to helpers
+
+/** moveTo with the progress-aware reporting go_to always had (timeouts on long trips are progress, not failure). */
+async function travel(ctx, goal, label, toGo) {
+  const bot = ctx.bot;
+  const start = bot.entity.position.clone();
+  try {
+    await moveTo(ctx, goal, { label });
+  } catch (err) {
+    const moved = Math.round(bot.entity.position.distanceTo(start));
+    if (err.message === 'Aborted' && moved >= 2) throw new SkillError(`Aborted after moving ${moved} blocks; now at ${fmtPos(bot.entity.position)}, ${toGo()} blocks from ${label}.`);
+    if (err.code === 'timeout' && moved >= 3) return { partial: `Moved ${moved} blocks toward ${label}; now at ${fmtPos(bot.entity.position)}, ${toGo()} blocks to go. Call go_to again to continue.` };
+    throw err;
+  }
+  return {};
+}
+
+async function goToCoords(ctx, args) {
+  const bot = ctx.bot;
+  const x = numArg(args.x), z = numArg(args.z);
+  const range = numArg(args.range, 1);
+  if (x === undefined || z === undefined) throw new SkillError('Give x and z (and optionally y), or a target (player, saved place, or "nearest <type>").');
+  const hasY = args.y !== undefined && args.y !== null && args.y !== '';
+  if (hasY) {
+    const minY = bot.game?.minY ?? -64;
+    const maxY = minY + (bot.game?.height ?? 384) - 1;
+    const y = numArg(args.y);
+    if (y === undefined || y < minY || y > maxY) {
+      throw new SkillError(`y=${args.y} is outside the world (valid height ${minY} to ${maxY} in this dimension).`);
+    }
+  }
+  let goal;
+  if (!hasY) goal = new goals.GoalNearXZ(x, z, Math.max(range, 1));
+  else if (range <= 0.5) goal = new goals.GoalBlock(Math.floor(x), Math.floor(numArg(args.y)), Math.floor(z));
+  else goal = new goals.GoalNear(x, numArg(args.y), z, range);
+  const tgt = new Vec3(x, hasY ? numArg(args.y) : bot.entity.position.y, z);
+  const label = `${Math.round(x)}, ${hasY ? args.y : '~'}, ${Math.round(z)}`;
+  const toGo = () => Math.round(!hasY ? Math.hypot(bot.entity.position.x - x, bot.entity.position.z - z) : bot.entity.position.distanceTo(tgt));
+  const r = await travel(ctx, goal, label, toGo);
+  if (r.partial) return r.partial;
+  return `Arrived at ${fmtPos(bot.entity.position)}${!hasY ? ' (height not specified)' : ''}.`;
+}
+
+const SEARCH = 64;
+
+/** Nearest loaded entity of a type (mob name, plural ok, or "player"), or undefined if the name is not an entity type. */
+function nearestEntityOf(bot, kind) {
+  const n = normName(kind);
+  const reg = bot.registry.entitiesByName ?? {};
+  const cand = [n, n.replace(/ies$/, 'y'), n.replace(/es$/, ''), n.replace(/s$/, '')].find((c) => reg[c] || c === 'player');
+  if (!cand) return undefined;
+  const me = bot.entity.position;
+  let best = null;
+  for (const e of Object.values(bot.entities)) {
+    if (e === bot.entity || !e.position || e.isValid === false) continue;
+    if (cand === 'player' ? e.type !== 'player' : e.name !== cand) continue;
+    const d = e.position.distanceTo(me);
+    if (d <= SEARCH && (!best || d < best.d)) best = { e, d };
+  }
+  return { type: cand, entity: best?.e ?? null };
+}
+
+async function goToTarget(ctx, raw, rangeArg) {
+  const bot = ctx.bot;
+  const near = raw.match(/^(?:the\s+)?(?:nearest|closest)\s+(.+)$/i);
+  const kind = near ? near[1].trim() : raw;
+  const range = numArg(rangeArg);
+
+  if (!near) {
+    // 1. a player (or another bot) by name
+    if (playerExists(bot, raw)) {
+      const e = findPlayerEntity(bot, raw);
+      if (!e) throw new SkillError(`${raw} is online but too far away for me to see. Ask them for their coordinates and use go_to with x/z.`);
+      const name = e.username ?? raw;
+      const r = await travel(ctx, new goals.GoalNear(e.position.x, e.position.y, e.position.z, range ?? 3), name,
+        () => Math.round((findPlayerEntity(bot, raw) ?? e).position.distanceTo(bot.entity.position)));
+      if (r.partial) return r.partial;
+      const e2 = findPlayerEntity(bot, raw) ?? e;
+      return `Now ${Math.round(e2.position.distanceTo(bot.entity.position))} blocks from ${name} at ${fmtPos(bot.entity.position)}.`;
+    }
+    // 2. a saved place
+    const p = ctx.memory?.getPlace?.(raw);
+    if (p) {
+      const dim = (bot.game?.dimension ?? 'overworld').replace('minecraft:', '');
+      if (p.dimension && p.dimension.replace('minecraft:', '') !== dim) throw new SkillError(`"${p.name ?? raw}" is in the ${p.dimension}, but I am in the ${dim}.`);
+      const pos = new Vec3(p.x, p.y, p.z);
+      const r = await travel(ctx, new goals.GoalNear(p.x, p.y, p.z, range ?? 2), p.name ?? raw, () => Math.round(bot.entity.position.distanceTo(pos)));
+      if (r.partial) return r.partial;
+      return `Arrived at ${p.name ?? raw} (${fmtPos(bot.entity.position)}).`;
+    }
+  }
+  // 3. the nearest mob/animal/player of a type
+  const ent = nearestEntityOf(bot, kind);
+  if (ent) {
+    if (!ent.entity) throw new SkillError(`No ${ent.type} within ${SEARCH} blocks that I can see.`);
+    const e = ent.entity;
+    const r = await travel(ctx, new goals.GoalNear(e.position.x, e.position.y, e.position.z, range ?? 2), `the nearest ${ent.type}`,
+      () => Math.round(e.position.distanceTo(bot.entity.position)));
+    if (r.partial) return r.partial;
+    return `Reached the ${ent.type}${e.username ? ' ' + e.username : ''}: now ${Math.round(e.position.distanceTo(bot.entity.position))} blocks from it at ${fmtPos(bot.entity.position)}.`;
+  }
+  // 4. the nearest block of a type
+  let res = null;
+  try { res = resolveBlock(ctx, kind); } catch (err) {
+    if (near) throw err;
+    const places = ctx.memory?.listPlaces?.().map((x) => x.name) ?? [];
+    const players = Object.keys(bot.players ?? {}).filter((n) => n !== bot.username);
+    throw new SkillError(`"${raw}" is not an online player, a saved place, a mob type or a block type.${places.length ? ' Saved places: ' + places.slice(0, 12).join(', ') + '.' : ''}${players.length ? ' Players online: ' + players.slice(0, 8).join(', ') + '.' : ''}`);
+  }
+  const ids = new Set(blockIdsFor(ctx, res.names));
+  const me = bot.entity.position;
+  const pos = scanBlocks(bot, ids, { maxDistance: SEARCH, count: 4 })
+    .filter((v) => !(Math.abs(v.x + 0.5 - me.x) < 0.8 && Math.abs(v.z + 0.5 - me.z) < 0.8 && v.y < me.y))[0]; // not the block under my feet
+  const what = res.generic ? kind : res.names[0];
+  if (!pos) throw new SkillError(`No ${what} within ${SEARCH} blocks. Try explore, or find_blocks with a bigger radius.`);
+  const block = bot.blockAt(pos);
+  const goal = range !== undefined ? new goals.GoalNear(pos.x, pos.y, pos.z, range) : goalForBlock(bot, pos, block);
+  const r = await travel(ctx, goal, `${block?.name ?? what} at ${fmtPos(pos)}`, () => Math.round(bot.entity.position.distanceTo(pos)));
+  if (r.partial) return r.partial;
+  return `Reached ${block?.name ?? what} at ${fmtPos(pos)}; now at ${fmtPos(bot.entity.position)}.`;
+}
+
+/** Old tool names (conversations from before the merge, small models that remember them): not offered as tools. */
+export const movementAliases = {
+  go_to_player: (args) => ({ target: String(args.name ?? args.player ?? ''), range: args.distance ?? args.range ?? 3 }),
+  go_to_place: (args) => ({ target: String(args.name ?? args.place ?? ''), range: args.range ?? 2 }),
+};

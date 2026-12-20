@@ -39,6 +39,7 @@
     "historyCompactAt": 60,
     "actionTimeoutSeconds": 180,
     "stuckSeconds": 12,
+    "baseProtectRadius": 12,
     "chatMaxLength": 240,
     "botsTalkToBots": "when-addressed"
   },

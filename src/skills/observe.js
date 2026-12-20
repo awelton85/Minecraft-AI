@@ -1,5 +1,5 @@
 // describeState(bot, { detail }) -> compact text snapshot of the world for the LLM. Never throws.
-import { HOSTILE_NAMES, isNeutral, scanGroups, listDrops } from './util.js';
+import { HOSTILE_NAMES, isNeutral, scanGroups, listDrops, readBox, inHole } from './util.js';
 
 const groupCache = new WeakMap(); // registry -> Map<blockId, group>
 const scanCache = new WeakMap(); // bot -> { t, pos, maxD, res }
@@ -198,4 +198,99 @@ export function describeState(bot, { detail = 'brief' } = {}) {
       return 'State unavailable.';
     }
   }
+}
+
+// ---------------------------------------------------------------- block map (scan_blocks)
+
+const FACING = ['north', 'northwest', 'west', 'southwest', 'south', 'southeast', 'east', 'northeast'];
+function facingName(yaw) {
+  // mineflayer yaw: 0 = north (-z), increasing counter-clockwise seen from above (pi/2 = west)
+  const i = Math.round((((yaw % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 4)) % 8;
+  return FACING[i];
+}
+const SPECIAL = { air: '.', cave_air: '.', void_air: '.', water: '~', bubble_column: '~', lava: '^' };
+
+/**
+ * Compact top-down text map of the blocks around the bot, one layer per height, for the LLM.
+ * Rows run north -> south, columns west -> east. `.` air, `~` water, `^` lava, `?` not loaded, `@` the bot;
+ * every other block gets a letter from the legend: UPPERCASE = solid, lowercase = passable (plants, torches...).
+ * Identical layers are collapsed. Reads chunk sections directly (readBox), so it is fast at any radius.
+ */
+export function describeBlockMap(bot, { radius = 4, up = 2, down = 2 } = {}) {
+  const me = bot.entity.position;
+  const f = me.floored();
+  const R = Math.max(1, Math.min(8, Math.floor(radius)));
+  const W = 2 * R + 1;
+  up = Math.max(0, Math.min(6, Math.floor(up)));
+  down = Math.max(0, Math.min(6, Math.floor(down)));
+  // keep the result under ~2500 chars: big squares get fewer layers (head and feet layers always kept)
+  const maxLayers = Math.max(2, Math.floor(2300 / (W * (W + 1))));
+  let trimmed = false;
+  while (up + down + 1 > maxLayers && (up > 1 || down > 0)) {
+    trimmed = true;
+    if (down >= up - 1 && down > 0) down--; else up--;
+  }
+  const get = readBox(bot, f.x - R, f.y - down, f.z - R, f.x + R, f.y + up, f.z + R);
+  const reg = bot.registry;
+  const legend = new Map(); // block id -> char
+  const used = new Set(['.', '~', '^', '?', '@']);
+  const charFor = (id) => {
+    if (id < 0 || id === undefined) return '?';
+    let c = legend.get(id);
+    if (c) return c;
+    const b = reg.blocks[id];
+    const name = b?.name ?? 'unknown';
+    if (SPECIAL[name]) { legend.set(id, SPECIAL[name]); return SPECIAL[name]; }
+    const solid = b?.boundingBox === 'block';
+    const cs = (name.replace(/^(minecraft:)/, '').replace(/[^a-z]/g, '') + 'abcdefghijklmnopqrstuvwxyz').split('');
+    const pick = (ch) => (solid ? ch.toUpperCase() : ch.toLowerCase());
+    c = cs.map(pick).find((ch) => !used.has(ch)) ?? '0123456789'.split('').find((ch) => !used.has(ch)) ?? '*';
+    used.add(c);
+    legend.set(id, c);
+    return c;
+  };
+  const layers = [];
+  for (let dy = up; dy >= -down; dy--) {
+    const y = f.y + dy;
+    const rows = [];
+    for (let z = f.z - R; z <= f.z + R; z++) {
+      let row = '';
+      for (let x = f.x - R; x <= f.x + R; x++) {
+        if (x === f.x && z === f.z && (dy === 0 || dy === 1)) row += '@';
+        else row += charFor(get(x, y, z));
+      }
+      rows.push(row);
+    }
+    const tag = dy === 1 ? ' head' : dy === 0 ? ' feet' : dy === -1 ? ' floor' : '';
+    layers.push({ y, dy, tag, text: rows.join('\n') });
+  }
+  const out = [];
+  const fac = facingName(bot.entity.yaw ?? 0);
+  out.push(`Block map: you (@) at ${posStr(me)} facing ${fac}. Rows north->south z=${f.z - R}..${f.z + R}, columns west->east x=${f.x - R}..${f.x + R}.`);
+  const names = [...legend.entries()].filter(([, c]) => !'.~^'.includes(c)).map(([id, c]) => `${c}=${reg.blocks[id]?.name ?? '?'}`);
+  out.push(`Legend: .=air ~=water ^=LAVA ?=unloaded; UPPERCASE solid, lowercase passable${names.length ? ': ' + names.join(' ') : ''}`);
+  let prev = null;
+  for (const l of layers) {
+    const head = `y=${l.y} (${l.dy >= 0 ? '+' : ''}${l.dy}${l.tag})`;
+    if (/^[.\n]+$/.test(l.text)) out.push(`${head}: all air`);
+    else if (prev && l.text === prev.text) out.push(`${head}: same as y=${prev.y}`);
+    else out.push(`${head}:\n${l.text}`);
+    prev = l;
+  }
+  // quick verdicts the model would otherwise have to work out from the map
+  const notes = [];
+  try {
+    if (inHole(bot)) notes.push('you are in a hole or 1-wide shaft (solid walls on 3+ sides)');
+    let roof = null;
+    for (let dy = 2; dy <= 24 && roof === null; dy++) {
+      const id = get(f.x, f.y + dy, f.z);
+      const b = id >= 0 ? reg.blocks[id] : null;
+      if (b && b.boundingBox === 'block') roof = f.y + dy;
+    }
+    notes.push(roof === null ? 'open sky above' : `solid block above you at y=${roof}`);
+    if ([...legend.values()].includes('^')) notes.push('LAVA in view');
+  } catch { /* ignore */ }
+  if (trimmed) notes.push('fewer layers shown at this radius');
+  if (notes.length) out.push(`Notes: ${notes.join('; ')}.`);
+  return out.join('\n');
 }
