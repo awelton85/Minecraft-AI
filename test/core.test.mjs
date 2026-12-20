@@ -126,3 +126,134 @@ test('SettingsManager first run, save and characters', async () => {
   await sm2.setSecret('anthropicApiKey', 'k');
   assert.deepEqual(sm2.secretsStatus(), { anthropicApiKey: true, lmstudioApiKey: false });
 });
+
+// ---------------------------------------------------------------- tools and robustness (no server needed)
+import { EventEmitter } from 'node:events';
+import { ProgressTracker, isBasePlace, baseFloorAt, trackContext, Vec3 } from '../src/skills/util.js';
+import { fightOdds } from '../src/skills/combat.js';
+import { skills, getSkill, availableSkills } from '../src/skills/index.js';
+import { Agent } from '../src/agent/Agent.js';
+import { BotManager } from '../src/bot/BotManager.js';
+
+test('ProgressTracker: shuttling back and forth is detected, walking and detours are not', () => {
+  const run = (path, goal, stuckMs = 12000) => {
+    const t = new ProgressTracker({ stuckMs, now: 0 });
+    for (let i = 0; i < path.length; i++) {
+      const p = path[i];
+      const v = t.update(p, Math.hypot(p.x - goal.x, p.z - goal.z), false, i * 400);
+      if (v) return { ...v, at: i * 400 };
+    }
+    return null;
+  };
+  const goal = { x: 20, y: 0, z: 0 };
+  // two bots making room for each other: moving ~1 block every tick between three cells, forever
+  const shuttle = Array.from({ length: 300 }, (_, i) => ({ x: 5 + [0, 1, 2, 1][i % 4] + 0.5, y: 64, z: 0.5 }));
+  const osc = run(shuttle, goal);
+  assert.ok(osc && osc.kind === 'oscillating' && osc.at <= 14000, JSON.stringify(osc));
+  // the old rule (any movement > 0.6 blocks = progress) would never have fired here
+  // a straight walk always makes progress
+  assert.equal(run(Array.from({ length: 200 }, (_, i) => ({ x: -60 + i * 0.4, y: 64, z: 0 })), { x: 100, z: 0 }), null);
+  // a long detour going AWAY from the goal around a lake (new ground all the time) is not stuck
+  const detour = Array.from({ length: 150 }, (_, i) => ({ x: -i * 0.3, y: 64, z: i * 0.3 }));
+  assert.equal(run(detour, goal), null);
+  // standing still is plain "stuck"
+  const still = run(Array.from({ length: 60 }, () => ({ x: 0.5, y: 64, z: 0.5 })), goal);
+  assert.equal(still?.kind, 'stuck');
+  // digging in place (pathfinder busy) counts as progress, but not forever inside a small box
+  const t = new ProgressTracker({ stuckMs: 12000, now: 0 });
+  let v = null, at = 0;
+  for (let i = 0; i < 200 && !v; i++) { at = i * 400; v = t.update({ x: 0.5, y: 64, z: 0.5 }, 10, true, at); }
+  assert.ok(v && v.kind === 'oscillating' && at >= 30000 && at <= 31000, `${JSON.stringify(v)} at ${at}`);
+});
+
+test('base places: explicit flag or base/home in the name or note; floor band is protected', () => {
+  assert.ok(isBasePlace({ name: 'home' }));
+  assert.ok(isBasePlace({ name: 'camp', note: 'our main base' }));
+  assert.ok(isBasePlace({ name: 'x', base: true }));
+  assert.ok(!isBasePlace({ name: 'iron mine' }));
+  assert.ok(!isBasePlace({ name: 'home', base: false }));
+  const places = [{ name: 'home', x: 100, y: 64, z: 100, dimension: 'overworld' }, { name: 'mine', x: 0, y: 64, z: 0 }];
+  const bot = { game: { dimension: 'minecraft:overworld' } };
+  trackContext({ bot, memory: { listPlaces: () => places }, settings: { agent: { baseProtectRadius: 12 } } });
+  assert.ok(baseFloorAt(bot, new Vec3(105, 63, 104)));   // the floor
+  assert.ok(baseFloorAt(bot, new Vec3(100, 60, 100)));   // foundation
+  assert.ok(!baseFloorAt(bot, new Vec3(100, 64, 100)));  // the air you stand in
+  assert.ok(!baseFloorAt(bot, new Vec3(100, 50, 100)));  // deep below
+  assert.ok(!baseFloorAt(bot, new Vec3(120, 63, 100)));  // outside the radius
+  assert.ok(!baseFloorAt(bot, new Vec3(0, 63, 0)));      // not a base
+  const nether = { game: { dimension: 'the_nether' } };
+  trackContext({ bot: nether, memory: { listPlaces: () => places }, settings: {} });
+  assert.ok(!baseFloorAt(nether, new Vec3(100, 63, 100)));
+});
+
+test('fightOdds: retreat when outnumbered, weak, or shot at from out of reach', () => {
+  const ent = (name, x, y, z) => ({ name, type: 'hostile', position: new Vec3(x, y, z), isValid: true });
+  const mk = (health, ents, items = ['iron_sword']) => {
+    const bot = { health, entity: { position: new Vec3(0, 64, 0) }, inventory: { items: () => items.map((name) => ({ name })) }, time: { timeOfDay: 18000 } };
+    bot.entities = Object.fromEntries([bot.entity, ...ents].map((e, i) => [i, e]));
+    return bot;
+  };
+  const z = ent('zombie', 2, 64, 0);
+  assert.equal(fightOdds(mk(20, [z]), z).fight, true);
+  assert.equal(fightOdds(mk(7, [z]), z).fight, false);
+  const many = [z, ent('zombie', -2, 64, 1), ent('husk', 0, 64, 3)];
+  assert.match(fightOdds(mk(20, many), z).reason, /outnumbered by 3/);
+  const sk = ent('skeleton', 4, 70, 0);
+  assert.match(fightOdds(mk(20, [sk]), sk).reason, /out of reach/);
+  const sk2 = ent('skeleton', 4, 64, 0);
+  assert.equal(fightOdds(mk(20, [sk2]), sk2).fight, true);
+  assert.equal(fightOdds(mk(12, [z, ent('zombie', 1, 64, 2)], []), z).fight, false);
+});
+
+test('tool registry: valid schemas, retired names still callable, capability flags filter tools', () => {
+  for (const s of skills) {
+    assert.equal(s.params.type, 'object', s.name);
+    assert.equal(typeof s.description, 'string');
+    for (const r of s.params.required ?? []) assert.ok(s.params.properties[r], `${s.name}.${r}`);
+  }
+  assert.ok(getSkill('scan_blocks') && getSkill('message_bot'));
+  assert.ok(!skills.some((s) => s.name === 'go_to_player' || s.name === 'go_to_place'));
+  assert.equal(getSkill('go_to_player').name, 'go_to_player'); // alias of go_to
+  const total = JSON.stringify(skills.map((s) => ({ name: s.name, description: s.description, input_schema: s.params }))).length;
+  assert.ok(total < 19000, `tool definitions are ${total} chars`);
+  assert.equal(availableSkills({}).length, skills.length);
+  skills.push({ name: 'run_code', capabilities: ['code'], params: { type: 'object', properties: {} } });
+  try {
+    assert.ok(!availableSkills({}).some((s) => s.name === 'run_code'));
+    assert.ok(availableSkills({ agent: { capabilities: ['code'] } }).some((s) => s.name === 'run_code'));
+  } finally { skills.pop(); }
+});
+
+test('message_bot: passive delivery, interrupt, budget, dashboard feed', () => {
+  const sm = Object.assign(new EventEmitter(), { settings: { owners: ['Boss'], agent: { pauseWhenOwnerAway: true } }, characters: {} });
+  sm.activeCharacters = () => Object.values(sm.characters);
+  const mgr = new BotManager({ settingsManager: sm, log: { error() {} }, rootDir: os.tmpdir() });
+  const mkRunner = (name, username) => {
+    sm.characters[name] = { name, username, personality: '', defaultGoal: '' };
+    const runner = { isReady: () => true, bot: { players: { Boss: {} } }, emitStatus() {}, character: sm.characters[name] };
+    runner.agent = new Agent({ runner, character: sm.characters[name], settingsManager: sm, memory: {}, manager: mgr, log: { info() {}, warn() {}, debug() {}, error() {} } });
+    mgr.runners.set(name, runner);
+    return runner;
+  };
+  const a = mkRunner('Steve', 'Steve_AI');
+  const b = mkRunner('Alex', 'Alex_AI');
+  const feed = [];
+  mgr.on('chat', (c) => feed.push(c));
+  let r = mgr.messageBot('Steve_AI', 'alex_ai', 'meet at the chest');
+  assert.equal(r.recipients[0].name, 'Alex_AI');
+  assert.ok(r.recipients[0].delivered);
+  assert.equal(b.agent.events.length, 0); // passive: no turn triggered
+  assert.match(b.agent.passiveEvents.at(-1), /Message from Steve_AI \(AI bot\): "meet at the chest"/);
+  assert.equal(feed.at(-1).kind, 'bot');
+  assert.match(feed.at(-1).text, /\(to Alex_AI\) meet at the chest/);
+  r = mgr.messageBot('Steve_AI', 'Alex', 'lava here!', { interrupt: true });
+  assert.equal(b.agent.events.length, 1); // interrupt: wakes it (owner online)
+  assert.ok(mgr.messageBot('Steve_AI', 'Steve_AI', 'hi').error);
+  assert.match(mgr.messageBot('Steve_AI', 'Nobody', 'hi').error, /not another AI bot.*Alex_AI/);
+  // budget: bots can't ping-pong forever (per-minute cap 4, total 6 until a human speaks)
+  let delivered = 2;
+  for (let i = 0; i < 10; i++) if (mgr.messageBot('Steve_AI', 'all', `ping ${i}`).recipients[0].delivered) delivered++;
+  assert.equal(delivered, 4);
+  assert.match(mgr.messageBot('Steve_AI', 'all', 'more').recipients[0].status, /too many/);
+  assert.equal(a.agent.passiveEvents.length, 0); // the sender never hears its own message
+});

@@ -51,13 +51,35 @@ A Skill:
 }
 ```
 
+Optional `capabilities: ['observe' | 'act' | 'chat' | 'memory' | 'code' | 'vision' | ...]` flags say what a skill
+needs. `availableSkills(settings)` (exported by `src/skills/index.js`) offers only the skills whose flags are all in
+the always-on set (`observe`, `act`, `chat`, `memory`) or listed in `settings.agent.capabilities`; the Agent uses it for
+the tool list, the system prompt and `runTool`. This is the switch for future risky tools (LLM-written code, screenshots/
+vision) that must stay off unless a sandbox/VM is configured. Observations are built in one place, `skills/observe.js`
+(`describeState` for every turn, `describeBlockMap` for scan_blocks), which is where an image observation would be added.
+
+Retired tool names stay callable through `getSkill` (aliases, not offered as tools): `go_to_player` and `go_to_place`
+map onto `go_to { target }`.
+
+Tool definitions are sent with every LLM call: keep the total small (`npm test` asserts < 19,000 chars of JSON for all
+tools together; 18.2k now).
+
 * `run` returns a short **string** describing the outcome (the LLM reads it). Keep it under ~600 chars.
 * On failure `throw new SkillError('Could not find any iron_ore within 64 blocks. Try exploring or mining deeper (y < 16).')`
   (`SkillError` exported from `src/skills/util.js`). Messages should help the model choose a different approach.
 * Skills MUST honour `ctx.signal` (an `AbortSignal`): when aborted, stop pathfinding/digging/combat promptly
   (`bot.pathfinder.stop()`, `bot.stopDigging()`, `bot.pvp.stop()`, clear control states) and throw `SkillError('Aborted')`.
-* Skills must never hang: every await on the world is bounded by a timeout. Movement uses a stuck watchdog
-  (no meaningful progress for `ctx.settings.agent.stuckSeconds` -> try to unstick once (jump/dig obstacle/step back), then fail).
+* Skills must never hang: every await on the world is bounded by a timeout. Movement (`moveTo`) uses a stuck watchdog
+  (`ProgressTracker` in util.js). Progress = getting >= 1 block closer to the goal than ever before in this move (goal
+  heuristic), entering a block cell not visited before in this move, or the pathfinder digging/placing. No progress for
+  `ctx.settings.agent.stuckSeconds` -> stuck; no new best distance for max(30 s, 2.5 x stuckSeconds) while staying inside
+  an 8-block box -> oscillating (even while digging/placing). First time: stuck -> unstick once (tower/dig obstacle/jump/
+  step back); oscillating -> stand still for a random 1-3.5 s (breaks two bots' lockstep) and re-plan. Second time: fail
+  with a SkillError that says which it was.
+* Base protection: saved places that are bases (`place.base === true`, or "base"/"home"/"house" in the name or note,
+  unless `base === false`) protect their floor: within `settings.agent.baseProtectRadius` (default 12) blocks
+  horizontally, blocks 1-4 below the saved height are never broken by the pathfinder (break-exclusion area),
+  `collect_block` skips them (unless force) and `mine_to` stops there; other blocks of the base cost extra to dig.
 * Skills must not load plugins; `BotRunner` loads: mineflayer-pathfinder, mineflayer-collectblock, mineflayer-pvp,
   mineflayer-tool, mineflayer-auto-eat, mineflayer-armor-manager.
 
@@ -74,7 +96,28 @@ A Skill:
 | `memory` | MemoryStore | see below |
 | `settings` | object | merged settings (read only) |
 | `character` | object | the character profile |
-| `manager` | BotManager | e.g. to find the other AI bots' usernames (`manager.botUsernames()`) |
+| `manager` | BotManager | e.g. the other AI bots' usernames (`manager.botUsernames()`), `manager.messageBot(...)` |
+
+## Self-defence and the retreat rule (`BotRunner.setupReflexes`, `skills/combat.js`)
+
+`fightOdds(bot, attacker)` -> `{ fight }` or `{ fight: false, reason }`. A fight is refused when: health <= 8, 3+
+hostiles within 10 blocks, 2+ hostiles and no weapon with health < 14, a ranged attacker (skeleton, stray, bogged,
+pillager, witch, blaze, ghast, breeze) that flies or is more than 3 blocks above/below, or a boss-like mob (warden...).
+When the bot is hurt while idle (or in an interruptible action: wait, follow, explore - which is interrupted), the reflex either fights back (short pvp fight, as before) or, when the odds are bad,
+stops any reflex fight and runs, then tells the agent. `fleeFrom` runs up to 4 legs (about 2x the requested distance
+in total) and keeps going while a hostile is still within 10 blocks and the way ahead is open; the reflex retreat is aborted as soon as the
+agent starts a tool. Attackers count when they are within 6 blocks, or are shooters (`RANGED_MOBS`) within 24: the
+reflex closes in on a shooter and retreats if it gets no closer within 8 s. At health <= 6 (or <= 8 under fire from a
+shooter) any busy action is aborted, except the safety actions `flee`, `eat`, `come_up_to_surface` and
+`build_shelter`. Auto-eat is paused while pvp is attacking (it used to swap the sword for food mid-fight).
+The `attack` skill refuses out-of-reach ranged targets up front and bails out mid-fight ("health is low") when it
+has lost health and the odds are bad at <= 12 HP (checked every tick from there; any HP for out-of-reach /
+too-strong targets). `flee`
+reports "Cornered" (fight back or build_shelter) when it cannot get 4 blocks away with a hostile close by; it
+prefers directions with open ground ahead and abandons a leg as soon as the bot stops moving for 1.5 s. `moveTo`
+only clears the pathfinder goal on failure if that goal is still its own (an aborted background move must not
+cancel the goal of the action that replaced it). `eat` at full food eats a golden apple when hurt, or explains that
+health regenerates by itself.
 
 ## MemoryStore contract (`src/memory/MemoryStore.js`)
 
@@ -83,7 +126,7 @@ const mem = new MemoryStore(characterName, dataDir)   // file: <dataDir>/memory/
 await mem.load(); await mem.save();          // save is debounced internally too
 mem.addFact(text)            -> id           // long-lived facts ("owner prefers oak", "base is at ...")
 mem.removeFact(idOrText)     -> boolean
-mem.setPlace(name, {x,y,z,dimension,note})
+mem.setPlace(name, {x,y,z,dimension,note,base?})   // base: true/false overrides the name/note rule
 mem.getPlace(name)           -> place | undefined   (case-insensitive)
 mem.listPlaces()             -> [{name, x,y,z, dimension, note}]
 mem.removePlace(name)        -> boolean
@@ -112,6 +155,11 @@ manager.getMemory(name) -> object ; await manager.saveMemory(name, object) ; awa
 await manager.testProvider(providerName) -> { ok, message }
 await manager.listModels('lmstudio') -> [modelId]
 manager.botUsernames() -> [username]
+manager.messageBot(fromUsername, to /* bot username | character name | 'all' */, text, { interrupt })
+  -> { error } | { recipients: [{ name, delivered, status }] }
+  // message_bot: calls agent.receiveBotMessage on each recipient. Passive by default (a line in the recipient's next
+  // turn, no LLM call); interrupt wakes it and cuts short an interruptible action (only while an owner is online).
+  // Shares the bot-to-bot budget with public bot chat (4/min, 6 until a human speaks). Emits 'chat' kind 'bot'.
 
 events:
   'log'    { ts, bot|null, level: 'debug'|'info'|'warn'|'error', msg }

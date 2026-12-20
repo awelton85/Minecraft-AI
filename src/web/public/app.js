@@ -519,6 +519,7 @@ const FIELDS = [
     { p: 'agent.historyCompactAt', l: 'Compact history at (messages)', t: 'number' },
     { p: 'agent.actionTimeoutSeconds', l: 'Action timeout (s)', t: 'number' },
     { p: 'agent.stuckSeconds', l: 'Stuck watchdog (s)', t: 'number' },
+    { p: 'agent.baseProtectRadius', l: 'Protect base floors within (blocks, 0 = off)', t: 'number' },
     { p: 'agent.chatMaxLength', l: 'Max chat message length', t: 'number' },
     { p: 'agent.botsTalkToBots', l: 'Bots talk to bots', t: 'select', o: ['never', 'when-addressed', 'always'] },
   ] },
@@ -547,7 +548,7 @@ let form = null, original = null, settingsDirty = false, lmModels = [];
 const inputs = new Map();
 
 function markDirty() { settingsDirty = true; $('#saveMsg').textContent = 'Unsaved changes'; }
-const MINS = { 'agent.idleThinkSeconds': [5], 'agent.maxStepsPerTurn': [1, 50], 'agent.actionTimeoutSeconds': [10], 'agent.historyCompactAt': [10], 'agent.stuckSeconds': [3], 'reconnect.initialDelaySeconds': [1], 'reconnect.maxDelaySeconds': [1], 'server.port': [1, 65535], 'web.port': [1, 65535], 'llm.anthropic.maxTokens': [256], 'llm.lmstudio.maxTokens': [256], 'llm.lmstudio.contextTokens': [12288], 'llm.lmstudio.temperature': [0, 2], 'agent.chatMaxLength': [20, 256] };
+const MINS = { 'agent.idleThinkSeconds': [5], 'agent.maxStepsPerTurn': [1, 50], 'agent.actionTimeoutSeconds': [10], 'agent.historyCompactAt': [10], 'agent.stuckSeconds': [3], 'agent.baseProtectRadius': [0, 64], 'reconnect.initialDelaySeconds': [1], 'reconnect.maxDelaySeconds': [1], 'server.port': [1, 65535], 'web.port': [1, 65535], 'llm.anthropic.maxTokens': [256], 'llm.lmstudio.maxTokens': [256], 'llm.lmstudio.contextTokens': [12288], 'llm.lmstudio.temperature': [0, 2], 'agent.chatMaxLength': [20, 256] };
 function fieldEl(f) {
   const val = getPath(form, f.p);
   let input;

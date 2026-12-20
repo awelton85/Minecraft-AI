@@ -171,11 +171,12 @@ export class MemoryStore {
   }
 
   // ---- places ------------------------------------------------------------
-  setPlace(name, { x, y, z, dimension = 'overworld', note = '' }) {
+  setPlace(name, { x, y, z, dimension = 'overworld', note = '', base }) {
     name = String(name || '').trim().slice(0, 60);
     if (!name) throw new Error('place needs a name');
     this.data.places[name.toLowerCase()] = {
       name, x: Math.round(x), y: Math.round(y), z: Math.round(z), dimension, note: String(note || '').slice(0, 200), ts: Date.now(),
+      ...(typeof base === 'boolean' ? { base } : {}), // explicit base flag (protected floor); otherwise inferred from name/note
     };
     this.scheduleSave();
   }
@@ -230,7 +231,7 @@ export class MemoryStore {
     const places = this.listPlaces();
     if (places.length) {
       parts.push('Saved places:\n' + places.slice(-40)
-        .map((p) => `- ${p.name}: ${p.x} ${p.y} ${p.z} (${p.dimension})${p.note ? ` - ${p.note}` : ''}`).join('\n'));
+        .map((p) => `- ${p.name}: ${p.x} ${p.y} ${p.z} (${p.dimension})${p.base ? ' [base]' : ''}${p.note ? ` - ${p.note}` : ''}`).join('\n'));
     }
     const sums = this.data.sessionSummaries.slice(-4);
     if (sums.length) {

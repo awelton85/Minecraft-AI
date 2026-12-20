@@ -36,6 +36,9 @@ class ScriptedProvider {
     if (last.role === 'user' && /says: "walk far"/.test(lastUser)) {
       return { text: '', toolCalls: [{ id: id(), name: 'explore', args: { distance: 200 } }], raw: {}, stopReason: 'tool_use' };
     }
+    if (last.role === 'user' && /says: "tell your friend"/.test(lastUser)) {
+      return { text: '', toolCalls: [{ id: id(), name: 'message_bot', args: { to: 'E2E_Bot2', text: 'meet me at the chest' } }], raw: {}, stopReason: 'tool_use' };
+    }
     if (last.role === 'user' && /says: "remember"/.test(lastUser)) {
       return { text: '', toolCalls: [{ id: id(), name: 'remember', args: { fact: 'The tester likes birch' } }], raw: {}, stopReason: 'tool_use' };
     }
@@ -53,7 +56,7 @@ defaults.server = { host: HOST, port: PORT, version: 'auto', auth: 'offline' };
 defaults.owners = ['Tester'];
 defaults.agent.autonomous = false;
 defaults.reconnect = { enabled: true, initialDelaySeconds: 1, maxDelaySeconds: 5 };
-defaults.characters = ['E2E_Bot'];
+defaults.characters = ['E2E_Bot', 'E2E_Bot2']; // the second bot receives message_bot messages
 defaults.web.enabled = false;
 await fs.writeFile(path.join(root, 'config', 'settings.default.json'), JSON.stringify(defaults));
 log.consoleLevel = process.env.LOG_LEVEL || 'info';
@@ -102,6 +105,30 @@ await waitFor(() => !runner.agent.thinking, 20000);
 // 4. memory tool persists
 manager.sendMessage('E2E_Bot', 'remember');
 check('remember writes memory', await waitFor(() => runner.memory.data.facts.some((f) => /birch/.test(f.text)), 30000));
+
+// 4b. message_bot: delivered passively into the other bot's next turn, and shown on the dashboard chat feed
+const runner2 = await manager.getRunner('E2E_Bot2');
+check('second bot connects', await waitFor(() => runner2.isReady(), 30000));
+await waitFor(() => !runner.agent.thinking, 20000);
+manager.sendMessage('E2E_Bot', 'tell your friend');
+check('message_bot reaches the other bot passively', await waitFor(() => runner2.agent.passiveEvents.some((e) => /Message from E2E_Bot \(AI bot\): "meet me at the chest"/.test(e)), 30000));
+check('message_bot shows on the dashboard chat feed', chats.some((c) => c.kind === 'bot' && c.from === 'E2E_Bot' && /\(to E2E_Bot2\) meet me at the chest/.test(c.text)));
+const mres = calls.flatMap((c) => c.messages).find((m) => m.role === 'tool' && m.results.some((r) => r.name === 'message_bot'))?.results[0];
+check('message_bot result tells the sender how it was delivered', mres && !mres.isError && /E2E_Bot2: /.test(mres.content), mres?.content);
+await waitFor(() => !runner.agent.thinking, 20000);
+
+// 4c. self-defence retreat rule: outnumbered by hostiles while idle -> the reflex runs away instead of fighting
+if (process.env.MC_CONSOLE) {
+  consoleCmd('effect give E2E_Bot resistance 60 3 true');
+  consoleCmd('difficulty normal');
+  const start = runner.bot.entity.position.clone();
+  for (const off of ['~3 ~ ~', '~-3 ~ ~', '~ ~ ~3']) consoleCmd(`execute at E2E_Bot run summon husk ${off}`);
+  const heard = () => [...runner.agent.passiveEvents, ...runner.agent.events].find((e) => /retreated instead of fighting|tried to retreat/.test(e));
+  check('reflex retreats from 3 hostiles instead of fighting', await waitFor(heard, 40000), heard()?.slice(0, 200));
+  check('...and actually moved away', runner.bot.entity.position.distanceTo(start) > 5, `moved ${Math.round(runner.bot.entity.position.distanceTo(start))} blocks`);
+  consoleCmd('kill @e[type=husk]');
+  consoleCmd('difficulty peaceful');
+}
 
 // 5. auto-reconnect after a kick
 if (process.env.MC_CONSOLE) {

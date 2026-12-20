@@ -1,4 +1,4 @@
-// Memory skills (long-lived facts). Places live in movement.js (save_place / go_to_place / list_places).
+// Memory skills (long-lived facts). Places live in movement.js (save_place / list_places; go_to takes a place name).
 import { SkillError, goals, moveTo, fmtPos, collectDrops, formatCounts, Vec3, outOfTime } from './util.js';
 
 export const memorySkills = [
