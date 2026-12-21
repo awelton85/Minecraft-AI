@@ -29,6 +29,13 @@
       "temperature": 0.4,
       "maxTokens": 4096,
       "contextTokens": 16384
+    },
+    "openrouter": {
+      "model": "",
+      "toolMode": "auto",
+      "temperature": 0.4,
+      "maxTokens": 4096,
+      "contextTokens": 0
     }
   },
   "agent": {

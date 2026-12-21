@@ -22,7 +22,7 @@ export class FakeSettings extends EventEmitter {
   async saveSettings(patch) { this.saved.push(clone(patch)); merge(this.settings, patch); this.emit('change'); }
   async saveCharacter(p) { this.characters[p.name] = clone(p); if (!this.settings.characters.includes(p.name)) this.settings.characters.push(p.name); }
   async deleteCharacter(n) { delete this.characters[n]; this.settings.characters = this.settings.characters.filter((x) => x !== n); }
-  secretsStatus() { return { anthropicApiKey: !!this.secrets.anthropicApiKey }; }
+  secretsStatus() { return { anthropicApiKey: !!this.secrets.anthropicApiKey, openrouterApiKey: !!this.secrets.openrouterApiKey }; }
   async setSecret(k, v) { this.secrets[k] = v; }
   getSecret(k) { return this.secrets[k]; }
 }

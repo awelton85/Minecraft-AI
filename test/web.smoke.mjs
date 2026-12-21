@@ -67,6 +67,11 @@ await t('settings patch + validation + restart info', async () => {
   r = await call('PUT', '/api/settings', { patch: { llm: { claudeCode: { timeoutSeconds: 3 } } } }); assert.equal(r.status, 400);
   r = await call('PUT', '/api/settings', { patch: { llm: { provider: 'claude-code', fallbackProvider: 'claude-code', claudeCode: { model: 'opus', effort: 'high', cliPath: 'C:\\Tools\\claude.exe', timeoutSeconds: 120 } } } });
   assert.equal(r.status, 200); assert.equal(r.json.settings.llm.claudeCode.model, 'opus'); assert.equal(r.json.settings.llm.provider, 'claude-code');
+  r = await call('PUT', '/api/settings', { patch: { llm: { openrouter: { model: 'x; rm -rf /' } } } }); assert.equal(r.status, 400);
+  r = await call('PUT', '/api/settings', { patch: { llm: { openrouter: { contextTokens: 500 } } } }); assert.equal(r.status, 400);
+  r = await call('PUT', '/api/settings', { patch: { llm: { openrouter: { toolMode: 'magic' } } } }); assert.equal(r.status, 400);
+  r = await call('PUT', '/api/settings', { patch: { llm: { provider: 'openrouter', fallbackProvider: 'lmstudio', openrouter: { model: 'qwen/qwen3-235b-a22b', contextTokens: 0, toolMode: 'native' } } } });
+  assert.equal(r.status, 200); assert.equal(r.json.settings.llm.openrouter.model, 'qwen/qwen3-235b-a22b'); assert.equal(r.json.settings.llm.provider, 'openrouter');
   r = await call('PUT', '/api/settings', { patch: { llm: { provider: 'anthropic', fallbackProvider: 'none' } } }); assert.equal(r.status, 200);
   r = await call('PUT', '/api/settings', { patch: { agent: { idleThinkSeconds: 30 } } });
   assert.equal(r.status, 200); assert.equal(r.json.settings.agent.idleThinkSeconds, 30); assert.deepEqual(r.json.restartRequired.bots, []);
@@ -78,11 +83,16 @@ await t('secrets never leak', async () => {
   assert.equal(r.json.secrets.anthropicApiKey, true);
   assert.ok(!JSON.stringify((await call('GET', '/api/state')).json).includes('SECRET'));
   assert.equal((await call('POST', '/api/secrets', { key: 'other', value: 'x' })).status, 400);
+  r = await call('POST', '/api/secrets', { key: 'openrouterApiKey', value: 'sk-or-SECRET' });
+  assert.equal(r.json.secrets.openrouterApiKey, true);
+  assert.ok(!JSON.stringify((await call('GET', '/api/state')).json).includes('SECRET'));
 });
 await t('providers + models', async () => {
   assert.equal((await call('POST', '/api/providers/anthropic/test')).json.ok, true);
   assert.equal((await call('POST', '/api/providers/evil/test')).status, 400);
   assert.equal((await call('POST', '/api/providers/claude-code/test')).status, 200);
+  assert.equal((await call('POST', '/api/providers/openrouter/test')).status, 200);
+  assert.equal((await call('GET', '/api/models/anthropic')).status, 404);
   assert.deepEqual((await call('GET', '/api/models/lmstudio')).json.models, ['qwen3-14b', 'llama-3.1-8b']);
 });
 await t('character CRUD keeps settings.characters consistent', async () => {

@@ -544,11 +544,11 @@ const FIELDS = [
     { p: 'voice.readAllBotChat', l: 'Speak all bots (otherwise only the selected target)', t: 'bool' },
   ] },
 ];
-let form = null, original = null, settingsDirty = false, lmModels = [];
+let form = null, original = null, settingsDirty = false, lmModels = [], orModels = [];
 const inputs = new Map();
 
 function markDirty() { settingsDirty = true; $('#saveMsg').textContent = 'Unsaved changes'; }
-const MINS = { 'agent.idleThinkSeconds': [5], 'agent.maxStepsPerTurn': [1, 50], 'agent.actionTimeoutSeconds': [10], 'agent.historyCompactAt': [10], 'agent.stuckSeconds': [3], 'agent.baseProtectRadius': [0, 64], 'reconnect.initialDelaySeconds': [1], 'reconnect.maxDelaySeconds': [1], 'server.port': [1, 65535], 'web.port': [1, 65535], 'llm.anthropic.maxTokens': [256], 'llm.lmstudio.maxTokens': [256], 'llm.lmstudio.contextTokens': [12288], 'llm.lmstudio.temperature': [0, 2], 'llm.claudeCode.timeoutSeconds': [10, 1800], 'agent.chatMaxLength': [20, 256] };
+const MINS = { 'agent.idleThinkSeconds': [5], 'agent.maxStepsPerTurn': [1, 50], 'agent.actionTimeoutSeconds': [10], 'agent.historyCompactAt': [10], 'agent.stuckSeconds': [3], 'agent.baseProtectRadius': [0, 64], 'reconnect.initialDelaySeconds': [1], 'reconnect.maxDelaySeconds': [1], 'server.port': [1, 65535], 'web.port': [1, 65535], 'llm.anthropic.maxTokens': [256], 'llm.lmstudio.maxTokens': [256], 'llm.lmstudio.contextTokens': [12288], 'llm.lmstudio.temperature': [0, 2], 'llm.claudeCode.timeoutSeconds': [10, 1800], 'llm.openrouter.maxTokens': [256], 'llm.openrouter.temperature': [0, 2], 'llm.openrouter.contextTokens': [0, 2000000], 'agent.chatMaxLength': [20, 256] };
 function fieldEl(f) {
   const val = getPath(form, f.p);
   let input;
@@ -572,11 +572,11 @@ function modelField(path, label, listId, opts) {
 function llmFieldset() {
   const fs = h('fieldset', null, h('legend', { text: 'LLM provider' }));
   const radios = h('div', { class: 'radios' });
-  for (const [v, t] of [['anthropic', 'Claude API'], ['lmstudio', 'LM Studio (local)'], ['claude-code', 'Claude subscription']]) {
+  for (const [v, t] of [['anthropic', 'Claude API'], ['lmstudio', 'LM Studio (local)'], ['openrouter', 'OpenRouter'], ['claude-code', 'Claude subscription']]) {
     radios.append(h('label', { class: 'chk' }, h('input', { type: 'radio', name: 'prov', value: v, checked: form.llm.provider === v, onchange: () => { form.llm.provider = v; markDirty(); } }), t));
   }
   const fb = h('select', { onchange: (e) => { form.llm.fallbackProvider = e.target.value; markDirty(); } },
-    ['none', 'anthropic', 'lmstudio', 'claude-code'].map((o) => h('option', { value: o, text: o, selected: o === form.llm.fallbackProvider })));
+    ['none', 'anthropic', 'lmstudio', 'openrouter', 'claude-code'].map((o) => h('option', { value: o, text: o, selected: o === form.llm.fallbackProvider })));
   const dl = h('datalist', { id: 'claudeModels' }, MODELS.map((m) => h('option', { value: m })));
   const sel = h('select', { onchange: (e) => { if (e.target.value) { form.llm.anthropic.model = e.target.value; txt.value = e.target.value; markDirty(); } } },
     h('option', { value: '', text: 'Choose...' }), MODELS.map((m) => h('option', { value: m, text: m })));
@@ -591,6 +591,19 @@ function llmFieldset() {
     if (!confirm('Remove the stored API key?')) return; const r = await api('POST', '/api/secrets', { key: 'anthropicApiKey', value: '' });
     S.secrets = r.secrets; renderSettingsForm();
   }) });
+  const keyWidget = (secret, label, placeholder) => {
+    const inp = h('input', { type: 'password', autocomplete: 'new-password', placeholder: S.secrets[secret] ? 'set' : placeholder });
+    const state = h('span', { class: S.secrets[secret] ? 'st-connected' : 'err', text: S.secrets[secret] ? 'API key: set' : 'API key: not set' });
+    const save = h('button', { class: 'small', text: 'Save key', onclick: guard(async () => {
+      if (!inp.value.trim()) return; const r = await api('POST', '/api/secrets', { key: secret, value: inp.value });
+      S.secrets = r.secrets; inp.value = ''; toast('API key saved', 'ok'); renderSettingsForm();
+    }) });
+    const clr = h('button', { class: 'small', text: 'Remove key', onclick: guard(async () => {
+      if (!confirm('Remove the stored API key?')) return; const r = await api('POST', '/api/secrets', { key: secret, value: '' });
+      S.secrets = r.secrets; renderSettingsForm();
+    }) });
+    return h('div', { class: 'field' }, h('span', { class: 'lbl' }, `${label} `, state), h('div', { class: 'grp' }, inp, save, S.secrets[secret] ? clr : null));
+  };
   const testRes = (id) => h('span', { id, class: 'muted' });
   const tBtn = (name, id) => h('button', { class: 'small', text: 'Test connection', onclick: async () => {
     const out = $(`#${id}`); out.className = 'muted'; out.textContent = 'testing...';
@@ -610,6 +623,19 @@ function llmFieldset() {
     for (const m of lmModels) lmModel.append(h('option', { value: m, text: m, selected: m === form.llm.lmstudio.model }));
   };
   fillModels();
+  const orModel = h('select', { onchange: (e) => { if (e.target.value) { form.llm.openrouter.model = e.target.value; orTxt.value = e.target.value; markDirty(); } } });
+  const orTxt = h('input', { type: 'text', list: 'orModels', value: form.llm.openrouter.model, placeholder: 'model id, e.g. qwen/qwen3-235b-a22b (required)', oninput: (e) => { form.llm.openrouter.model = e.target.value; markDirty(); } });
+  const orDl = h('datalist', { id: 'orModels' });
+  const fillOr = () => {
+    orModel.textContent = ''; orDl.textContent = '';
+    orModel.append(h('option', { value: '', text: orModels.length ? `Choose (${orModels.length} with tool support)...` : 'Click Refresh models' }));
+    for (const m of orModels) { orModel.append(h('option', { value: m, text: m, selected: m === form.llm.openrouter.model })); orDl.append(h('option', { value: m })); }
+  };
+  fillOr();
+  const orRefresh = h('button', { class: 'small', text: 'Refresh models', onclick: guard(async () => {
+    const r = await api('GET', '/api/models/openrouter'); orModels = r.models || []; fillOr();
+    toast(r.error ? `OpenRouter: ${r.error}` : `${orModels.length} model(s) with tool support`, r.error ? 'error' : 'ok');
+  }) });
   const refresh = h('button', { class: 'small', text: 'Refresh models', onclick: guard(async () => {
     const r = await api('GET', '/api/models/lmstudio'); lmModels = r.models || []; fillModels();
     toast(r.error ? `LM Studio: ${r.error}` : `${lmModels.length} model(s) found`, r.error ? 'error' : 'ok');
@@ -639,7 +665,16 @@ function llmFieldset() {
     h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Model' }), h('div', { class: 'grp' }, lmTxt, lmModel, refresh)),
     fieldEl({ p: 'llm.lmstudio.toolMode', l: 'Tool mode', t: 'select', o: ['auto', 'native', 'json'], help: 'auto tries native tools, falls back to JSON' }),
     num('llm.lmstudio.temperature', 'Temperature'), num('llm.lmstudio.maxTokens', 'Max output tokens'), num('llm.lmstudio.contextTokens', 'Context tokens'),
-    h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Check' }), h('div', { class: 'grp' }, tBtn('lmstudio', 'tLm'), testRes('tLm')))));
+    h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Check' }), h('div', { class: 'grp' }, tBtn('lmstudio', 'tLm'), testRes('tLm')))),
+  h('h4', { text: 'OpenRouter' }),
+  h('p', { class: 'help', text: 'Hosted models from many vendors with one key (openrouter.ai). Billed per token by OpenRouter: set a credit limit on the key there. Characters can use OpenRouter while others use LM Studio.' }),
+  h('div', { class: 'fgrid' },
+    keyWidget('openrouterApiKey', 'OpenRouter API key', 'sk-or-...'),
+    h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Model' }), h('div', { class: 'grp' }, orTxt, orModel, orRefresh), orDl),
+    fieldEl({ p: 'llm.openrouter.toolMode', l: 'Tool mode', t: 'select', o: ['auto', 'native', 'json'], help: 'auto tries native tools, falls back to JSON' }),
+    num('llm.openrouter.temperature', 'Temperature'), num('llm.openrouter.maxTokens', 'Max output tokens'),
+    fieldEl({ p: 'llm.openrouter.contextTokens', l: 'Context tokens', t: 'number', help: '0 = the model\'s own context size' }),
+    h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Check' }), h('div', { class: 'grp' }, tBtn('openrouter', 'tOr'), testRes('tOr')))));
   return fs;
 }
 function renderSettingsForm() {
@@ -711,6 +746,8 @@ function fillVoiceSel() {
   for (const v of S.voices) sel.append(h('option', { value: v.name, text: `${v.name} (${v.lang})`, selected: v.name === charDraft.voice.name }));
   if (charDraft.voice.name && !S.voices.some((v) => v.name === charDraft.voice.name)) sel.append(h('option', { value: charDraft.voice.name, text: `${charDraft.voice.name} (not on this device)`, selected: true }));
 }
+// model suggestions per provider (datalists rendered by the Settings form)
+const MODEL_LISTS = { anthropic: 'claudeModels', 'claude-code': 'ccModels', openrouter: 'orModels' };
 function renderCharEditor() {
   const box = $('#charEditor'); box.textContent = '';
   if (editingChar === null) { box.append(h('p', { class: 'muted', text: 'No characters. Add one.' })); return; }
@@ -732,9 +769,10 @@ function renderCharEditor() {
     fld('Default goal', h('textarea', { rows: 3, oninput: (e) => { d.defaultGoal = e.target.value; }, value: d.defaultGoal })),
     h('h4', { text: 'LLM override' }),
     h('div', { class: 'fgrid' },
-      fld('Provider', h('select', { onchange: (e) => { d.llm.provider = e.target.value; } },
-        [['', '(use global)'], ['anthropic', 'Claude API'], ['lmstudio', 'LM Studio'], ['claude-code', 'Claude subscription']].map(([v, t]) => h('option', { value: v, text: t, selected: v === d.llm.provider })))),
-      fld('Model', h('input', { type: 'text', list: 'claudeModels', value: d.llm.model, placeholder: '(use global)', oninput: (e) => { d.llm.model = e.target.value; } }))),
+      fld('Provider', h('select', { onchange: (e) => { d.llm.provider = e.target.value; $('#cModel').setAttribute('list', MODEL_LISTS[d.llm.provider] || ''); } },
+        [['', '(use global)'], ['anthropic', 'Claude API'], ['lmstudio', 'LM Studio'], ['openrouter', 'OpenRouter'], ['claude-code', 'Claude subscription']].map(([v, t]) => h('option', { value: v, text: t, selected: v === d.llm.provider })))),
+      fld('Model', h('input', { id: 'cModel', type: 'text', list: MODEL_LISTS[d.llm.provider] || '', value: d.llm.model, placeholder: '(use global)', oninput: (e) => { d.llm.model = e.target.value; } }),
+        'OpenRouter ids look like vendor/model; the suggestions come from Settings (Refresh models there first)')),
     h('h4', { text: 'Voice (browser text-to-speech)' }),
     h('div', { class: 'fgrid' },
       fld('Voice', h('select', { id: 'cVoice', onchange: (e) => { d.voice.name = e.target.value; } })),

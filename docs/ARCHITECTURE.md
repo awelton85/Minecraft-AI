@@ -15,6 +15,8 @@ src/
   llm/anthropic.js      Claude API (official @anthropic-ai/sdk)
   llm/claudecode.js     Claude subscription: spawns the Claude Code CLI (print mode, no tools/MCP/settings) per request, JSON tool-call blocks
   llm/openai.js         LM Studio (OpenAI-compatible /v1 endpoint) incl. JSON fallback tool mode
+  llm/openrouter.js     OpenRouter: subclass of the OpenAI-compatible provider (tool-capable model list, context size
+                        from the model list, OpenRouter error messages, spend check on Test connection)
   memory/MemoryStore.js per-character persistent memory (data/memory/<name>.json)
   skills/index.js       registry of every tool the LLM can call
   skills/*.js           skill implementations (mineflayer)
