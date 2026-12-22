@@ -13,8 +13,8 @@ const CHARACTER_DEFAULTS = {
   voice: { name: '', rate: 1.0, pitch: 1.0 },
 };
 
-const SECRET_KEYS = ['anthropicApiKey', 'lmstudioApiKey'];
-const SECRET_ENV = { anthropicApiKey: 'ANTHROPIC_API_KEY', lmstudioApiKey: 'LMSTUDIO_API_KEY' };
+const SECRET_KEYS = ['anthropicApiKey', 'lmstudioApiKey', 'openrouterApiKey'];
+const SECRET_ENV = { anthropicApiKey: 'ANTHROPIC_API_KEY', lmstudioApiKey: 'LMSTUDIO_API_KEY', openrouterApiKey: 'OPENROUTER_API_KEY' };
 
 export function isPlainObject(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);

@@ -9,6 +9,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { validCharacterName } from '../config.js';
+import { describeLLMError } from '../llm/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const COOKIE = 'mcai_token';
@@ -125,8 +126,9 @@ function validatePatch(patch, shape, pathStr = '') {
 }
 
 const ENUMS = {
-  'llm.provider': ['anthropic', 'lmstudio', 'claude-code'],
-  'llm.fallbackProvider': ['none', 'anthropic', 'lmstudio', 'claude-code'],
+  'llm.provider': ['anthropic', 'lmstudio', 'openrouter', 'claude-code'],
+  'llm.fallbackProvider': ['none', 'anthropic', 'lmstudio', 'openrouter', 'claude-code'],
+  'llm.openrouter.toolMode': ['auto', 'native', 'json'],
   'llm.claudeCode.effort': ['low', 'medium', 'high', 'xhigh', 'max'],
   'llm.anthropic.effort': ['low', 'medium', 'high', 'xhigh', 'max'],
   'llm.lmstudio.toolMode': ['auto', 'native', 'json'],
@@ -152,6 +154,10 @@ function checkRanges(patch, current) {
   if (ccModel !== undefined && !/^[A-Za-z0-9._\-[\]:]{1,100}$/.test(ccModel)) throw bad('llm.claudeCode.model must be an alias (sonnet, opus, haiku, fable) or a model id');
   // The dashboard must not be able to make the host run an arbitrary program: only a local file named
   // claude / claude.exe / claude.cmd, no network (UNC) paths, nothing cmd.exe would expand.
+  const orModel = patch.llm?.openrouter?.model;
+  if (orModel !== undefined && !/^[A-Za-z0-9._\-/:~]{0,200}$/.test(orModel)) throw bad('llm.openrouter.model must be an OpenRouter model id such as qwen/qwen3-235b-a22b');
+  const orCtx = patch.llm?.openrouter?.contextTokens;
+  if (orCtx !== undefined && orCtx !== 0 && !(Number.isInteger(orCtx) && orCtx >= 12288 && orCtx <= 2_000_000)) throw bad('llm.openrouter.contextTokens must be 0 (use the model\'s own) or at least 12288');
   const ccPath = patch.llm?.claudeCode?.cliPath;
   if (ccPath !== undefined && !validCliPath(ccPath)) throw bad('llm.claudeCode.cliPath must be blank or the full path of a local claude, claude.exe or claude.cmd');
   const merged = (path) => {
@@ -165,6 +171,7 @@ function checkRanges(patch, current) {
     ['reconnect.initialDelaySeconds', 1], ['reconnect.maxDelaySeconds', 1],
     ['llm.anthropic.maxTokens', 256], ['llm.lmstudio.maxTokens', 256], ['llm.lmstudio.contextTokens', 12288],
     ['llm.lmstudio.temperature', 0, 2], ['llm.claudeCode.timeoutSeconds', 10, 1800],
+    ['llm.openrouter.maxTokens', 256], ['llm.openrouter.temperature', 0, 2],
   ];
   for (const [p, min, max, int] of rules) {
     const raw = p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), patch);
@@ -196,7 +203,7 @@ function sanitizeProfile(p, { requireName } = {}) {
   const llm = p.llm ?? {};
   if (!isObj(llm)) throw bad('llm must be an object');
   const prov = llm.provider ?? '';
-  if (!['', 'anthropic', 'lmstudio', 'claude-code'].includes(prov)) throw bad('llm.provider must be empty, anthropic, lmstudio or claude-code');
+  if (!['', 'anthropic', 'lmstudio', 'openrouter', 'claude-code'].includes(prov)) throw bad('llm.provider must be empty, anthropic, lmstudio, openrouter or claude-code');
   if (typeof (llm.model ?? '') !== 'string' || (llm.model ?? '').length > 200) throw bad('llm.model must be a string');
   out.llm = { provider: prov, model: llm.model ?? '' };
   const v = p.voice ?? {};
@@ -388,18 +395,19 @@ export async function startWebServer({ settingsManager, manager, log, rootDir })
   }));
   api.post('/secrets', wrap(async (req) => {
     const { key, value } = req.body || {};
-    if (key !== 'anthropicApiKey') throw bad('Unknown secret key');
+    if (key !== 'anthropicApiKey' && key !== 'openrouterApiKey') throw bad('Unknown secret key');
     if (typeof value !== 'string' || value.length > 500) throw bad('value must be a string');
     await sm.setSecret(key, value.trim());
     return { secrets: sm.secretsStatus() };
   }));
   api.post('/providers/:name/test', wrap(async (req) => {
-    if (!['anthropic', 'lmstudio', 'claude-code'].includes(req.params.name)) throw bad('Unknown provider');
+    if (!['anthropic', 'lmstudio', 'openrouter', 'claude-code'].includes(req.params.name)) throw bad('Unknown provider');
     return await manager.testProvider(req.params.name);
   }));
-  api.get('/models/lmstudio', wrap(async () => {
-    try { return { models: await manager.listModels('lmstudio') }; }
-    catch (e) { return { models: [], error: e.message || String(e) }; }
+  api.get('/models/:name', wrap(async (req) => {
+    if (!['lmstudio', 'openrouter'].includes(req.params.name)) throw new HttpError(404, 'No model list for that provider');
+    try { return { models: await manager.listModels(req.params.name) }; }
+    catch (e) { return { models: [], error: describeLLMError(e) }; }
   }));
 
   // ---- characters ----

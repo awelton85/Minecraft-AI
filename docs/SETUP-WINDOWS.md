@@ -101,6 +101,7 @@ Under **Settings → General**, in this order:
 - **LLM provider**:
   - *Claude API*: paste your API key from https://console.anthropic.com/ and click **Save key**, then **Test connection**.
   - *Claude subscription*: see "Using your Claude subscription" below section 7.
+  - *OpenRouter*: see "Using OpenRouter" below section 7.
   - *LM Studio*: see section 7.
 - **Web → password**: set one if other people use your network.
 - Click **Save settings**.
@@ -135,6 +136,18 @@ Instead of an API key you can run the bots on your Claude plan through the Claud
    - If the test says the CLI was not found, put its full path in **CLI path** (for example `C:\Users\you\AppData\Roaming\npm\claude.cmd` or the `claude.exe` the installer created).
 
 Things to know: usage counts against your plan's usage limits (the dashboard shows "Claude plan usage limit reached" when you hit them and the bots wait), every turn starts a CLI process (adds 1-2 seconds) and resends the whole conversation, and this provider is less tested than the Claude API one. The CLI runs with its tools, MCP servers and settings switched off, so it can only answer with text. An `ANTHROPIC_API_KEY` in your environment is ignored for these calls so the plan is billed.
+
+### Using OpenRouter
+
+OpenRouter (https://openrouter.ai) gives you hosted models from many vendors with one API key, billed per token.
+
+1. Create an account and an API key at openrouter.ai, add some credit, and **set a credit limit on the key** (the bots have no spending cap of their own; autonomous play makes calls continuously).
+2. On the dashboard open **Settings → LLM provider → OpenRouter**, paste the key and click **Save key**.
+3. Click **Refresh models** and pick a model (only models that support tool calling are listed), or type its id, e.g. `qwen/qwen3-235b-a22b`. A model is required.
+4. Click **Test connection**. It shows what the key has spent so far and warns if the key has no limit.
+5. Choose **OpenRouter** as the active provider (or only for some characters: Settings → Characters → LLM override), then **Save settings**.
+
+*Context tokens* 0 means "use the model's own context size" (capped at 200k so long sessions don't resend huge histories). *Tool mode* works as for LM Studio: if a model "talks about" actions instead of doing them, set it to *json*. The key can also be set with the `OPENROUTER_API_KEY` environment variable.
 
 **Fallback provider**: choose LM Studio as the fallback while using Claude (or the other way around). The bots then switch over automatically if the primary provider keeps failing, for example when the internet is down. They retry the primary every 10 minutes.
 

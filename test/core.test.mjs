@@ -124,7 +124,7 @@ test('SettingsManager first run, save and characters', async () => {
   await assert.rejects(sm2.saveCharacter({ name: '../evil' }));
   await assert.rejects(sm2.saveCharacter({ name: 'Gamma_3', username: 'alpha_1' }), /already used/);
   await sm2.setSecret('anthropicApiKey', 'k');
-  assert.deepEqual(sm2.secretsStatus(), { anthropicApiKey: true, lmstudioApiKey: false });
+  assert.deepEqual(sm2.secretsStatus(), { anthropicApiKey: true, lmstudioApiKey: false, openrouterApiKey: false });
 });
 
 // ---------------------------------------------------------------- tools and robustness (no server needed)

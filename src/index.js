@@ -30,6 +30,9 @@ async function main() {
   if (s.llm.provider === 'anthropic' && !settingsManager.getSecret('anthropicApiKey')) {
     log.warn('No Claude API key configured yet - add it on the dashboard Settings page, or switch the provider to LM Studio.');
   }
+  if (s.llm.provider === 'openrouter' && (!settingsManager.getSecret('openrouterApiKey') || !s.llm.openrouter?.model)) {
+    log.warn('OpenRouter is the provider but its API key or model is not set yet - add them on the dashboard Settings page.');
+  }
   if ((s.owners || []).includes('YourMinecraftName')) {
     log.warn('Set your Minecraft username under "owners" in Settings so the bots follow your commands.');
   }
